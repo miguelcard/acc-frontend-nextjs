@@ -5,6 +5,7 @@ import AddCircleRoundedIcon from '@mui/icons-material/AddCircleRounded';
 import createHabitImage from '@/public/images/spaces/create-habit-hand.svg';
 import CreateHabitForm from './create-habit-form';
 import { Button, IconButton } from '@mui/material';
+import Portal from '@mui/material/Portal';
 import { InviteMembers } from '../MoreOptionsMenu/invite-members';
 import AddRoundedIcon  from '@mui/icons-material/AddRounded';
 import { JSXElementConstructor, ReactElement } from 'react';
@@ -63,37 +64,42 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
     );
 
     return (
-        <Box
-            sx={{
-                position: 'fixed',
-                right: 'clamp(6px, 3vw, 110px)',
-                // Position above the bottom nav (56px) + safe area inset (halved) + gap
-                bottom: 'calc(56px + var(--safe-area-inset-bottom) / 2 + 16px)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-end',
-                gap: 2,
-                mb: 1,
-            }}
-        >
-            {isFirstSpaceHabit && (
-                <DialogModal
-                    button={<BottomActionButton text={'Invite Members'} icon={<AddCircleRoundedIcon />} />}
-                    childrenTitle={'Invite Members'}
-                    childrenBody={<InviteMembers spaceId={spaceId} />}
+        // Portaled onto document.body: while pulling to refresh, the PullToRefresh wrapper
+        // gets a CSS transform, which would make this fixed box position relative to the
+        // page content instead of the viewport (buttons jumping up next to the habits).
+        <Portal>
+            <Box
+                sx={{
+                    position: 'fixed',
+                    right: 'clamp(6px, 3vw, 110px)',
+                    // Position above the bottom nav (56px) + safe area inset (halved) + gap
+                    bottom: 'calc(56px + var(--safe-area-inset-bottom) / 2 + 16px)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-end',
+                    gap: 2,
+                    mb: 1,
+                }}
+            >
+                {isFirstSpaceHabit && (
+                    <DialogModal
+                        button={<BottomActionButton text={'Invite Members'} icon={<AddCircleRoundedIcon />} />}
+                        childrenTitle={'Invite Members'}
+                        childrenBody={<InviteMembers spaceId={spaceId} />}
+                    />
+                )}
+                <CreateHabitDialogModal
+                    button={
+                        isFirstSpaceHabit ? (
+                            <BottomActionButton text={'Add your first habit'} icon={<AddCircleRoundedIcon />} />
+                        ) : (
+                            <BottomActionButtonSmall icon={<AddRoundedIcon />} />
+                        )
+                    }
+                    spaceId={spaceId}
                 />
-            )}
-            <CreateHabitDialogModal
-                button={
-                    isFirstSpaceHabit ? (
-                        <BottomActionButton text={'Add your first habit'} icon={<AddCircleRoundedIcon />} />
-                    ) : (
-                        <BottomActionButtonSmall icon={<AddRoundedIcon />} />
-                    )
-                }
-                spaceId={spaceId}
-            />
-        </Box>
+            </Box>
+        </Portal>
     );
 }
 
