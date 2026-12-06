@@ -2,7 +2,6 @@
 import { UserT } from "@/lib/types-and-constants";
 import Avatar from "@mui/material/Avatar";
 import Badge from "@mui/material/Badge";
-import { grey } from '@mui/material/colors';
 import Typography from "@mui/material/Typography";
 import EditIcon from '@mui/icons-material/Edit';
 import DialogModal from "@/components/shared/DialogModal/dialog-modal";
@@ -24,7 +23,7 @@ export default function ChangeUserAvatarModal({user} : ChangeUserAvatarModalProp
             <DialogModal
                 button={<CLickableAvatar user={user} />}
                 childrenTitle={
-                    <Typography fontWeight={600} fontSize='1em' pb={2}>
+                    <Typography fontWeight={600} fontSize='1em'>
                         Change your Avatar
                     </Typography>}
                 childrenBody={
@@ -47,8 +46,8 @@ const CLickableAvatar = ({user, ...props} : {user: UserT, [key: string]: any})  
                 badgeContent={
                     <Avatar
                         alt="Edit"
-                        sx={{ bgcolor: grey[500], width: 30, height: 30, outline: 'solid white' }}>
-                        <EditIcon sx={{ fontSize: 18 }} />
+                        sx={{ bgcolor: 'background.paper', width: 30, height: 30, boxShadow: 1 }}>
+                        <EditIcon sx={{ fontSize: 18, color: 'grey.600' }} />
                     </Avatar>
                 }
             >

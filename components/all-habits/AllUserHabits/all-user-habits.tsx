@@ -161,7 +161,7 @@ export function AllUserHabitsView({
             {spacesWithoutHabits.length > 0 && (
                 <Box sx={{ mt: spacesWithHabits.length > 0 ? 1 : 0, mb: 2, px: 1, py: 1 }}>
                     <Typography variant='body2' color='text.secondary' fontWeight={700} letterSpacing={0.2} sx={{ mb: 1.5, fontSize: '0.95rem' }}>
-                        Add your own habits in more spaces:
+                        Add your habits in other spaces
                     </Typography>
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
                         {spacesWithoutHabits.map(({ space }) => (

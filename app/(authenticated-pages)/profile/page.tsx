@@ -35,7 +35,7 @@ export default function Profile() {
 
     return (
         <>
-            <Container component="section" maxWidth="lg">
+            <Container component="section" maxWidth="lg" sx={{ pb: 5 }}>
                 <Box display="flex" flexDirection='column' justifyContent="center" alignItems="center" >
                     <Typography fontSize='1.3em' fontWeight={800} pt={4} pb={6}>
                         Profile

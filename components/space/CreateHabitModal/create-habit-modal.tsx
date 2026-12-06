@@ -72,8 +72,8 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
                 sx={{
                     position: 'fixed',
                     right: 'clamp(6px, 3vw, 110px)',
-                    // Position above the bottom nav (56px) + safe area inset (halved) + gap
-                    bottom: 'calc(56px + var(--safe-area-inset-bottom) / 2 + 16px)',
+                    // Position above the bottom nav (56px) + safe area inset + gap
+                    bottom: 'calc(56px + var(--safe-area-inset-bottom) + 16px)',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'flex-end',
@@ -86,6 +86,7 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
                         button={<BottomActionButton text={'Invite Members'} icon={<AddCircleRoundedIcon />} />}
                         childrenTitle={'Invite Members'}
                         childrenBody={<InviteMembers spaceId={spaceId} />}
+                        keyboardLift={1}
                     />
                 )}
                 <CreateHabitDialogModal
@@ -105,11 +106,12 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
 
 
 export const CreateHabitDialogTitle = () => (
-    <Box display="flex" justifyContent="center" alignItems="center" flexDirection="column">
-        <Box sx={{ my: 2 }}>
-            <img src={createHabitImage.src ?? createHabitImage} width={200} alt="habit" style={{ height: 'auto' }} />
+    // mb: -1 offsets part of the DialogTitle's bottom padding to keep the title close to the input
+    <Box display="flex" justifyContent="center" alignItems="center" flexDirection="column" sx={{ mb: -1 }}>
+        <Box sx={{ my: 0.5 }}>
+            <img src={createHabitImage.src ?? createHabitImage} width={130} alt="habit" style={{ height: 'auto' }} />
         </Box>
-        <Typography fontWeight={600} fontSize="1em" pb={2}>
+        <Typography fontWeight={600} fontSize="1em" pb={0.5}>
             Create new Habit
         </Typography>
     </Box>

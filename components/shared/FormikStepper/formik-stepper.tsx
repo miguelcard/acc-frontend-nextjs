@@ -84,7 +84,8 @@ export function FormikStepper({ children, step, setStep, submitButtonText, butto
                         startIcon={isSubmitting ? <CircularProgress size="1rem" /> : null}
                         disabled={isSubmitting}
                         sx={{
-                            my: 3,
+                            mt: 1,
+                            mb: 1,
                             padding: '8px 14px',
                             backgroundColor: (theme) => theme.palette[buttonColorVariant][buttonShade],
                             fontSize: '1.1em',
@@ -104,6 +105,7 @@ export function FormikStepper({ children, step, setStep, submitButtonText, butto
                                 <IconButton
                                     disabled={isSubmitting}
                                     key={index}
+                                    sx={{ p: 0.75 }}
                                     onClick={async () => {
                                         const validationErrors = await validateForm();
                                         if (Object.keys(validationErrors).length > 0) {
