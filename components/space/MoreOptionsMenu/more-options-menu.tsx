@@ -15,7 +15,6 @@ import DialogModal from '@/components/shared/DialogModal/dialog-modal';
 import { SpaceT } from '@/lib/types-and-constants';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import { EditSpaceDescription } from './edit-space-description';
 import { EditSpaceTitle } from './edit-space-title';
 import { ChangeAvatar } from './change-avatar';
 import { LeaveSpace } from './leave-space';
@@ -51,18 +50,21 @@ export function MoreOptionsMenu({ space }: MoreOptionsMenuProps) {
         icon: React.ReactElement;
         childrenBody?: React.ReactElement;
         isLink?: boolean;
+        // Only set for options whose modal has a text input (opens the keyboard)
+        keyboardLift?: number;
     }
 
     const sxIconStyle = { fontSize: 18, color: grey[500] };
 
     const menuOptions: MenuOption[] = [
         {
-            name: 'Space description',
+            name: 'About space',
             click: () => {
                 handleCloseOptionsMenu();
+                router.push(`/spaces/${space.id}/about`);
             },
             icon: <InfoIcon sx={sxIconStyle} />,
-            childrenBody: <EditSpaceDescription space={space} />,
+            isLink: true,
         },
         {
             name: 'Rename space',
@@ -71,6 +73,7 @@ export function MoreOptionsMenu({ space }: MoreOptionsMenuProps) {
             },
             icon: <EditIcon sx={sxIconStyle} />,
             childrenBody: <EditSpaceTitle space={space} />,
+            keyboardLift: 1,
         },
         {
             name: 'Members',
@@ -139,6 +142,7 @@ export function MoreOptionsMenu({ space }: MoreOptionsMenuProps) {
                             }
                             childrenTitle={option.name}
                             childrenBody={option.childrenBody}
+                            keyboardLift={option.keyboardLift}
                         />
                     )
                 ))}

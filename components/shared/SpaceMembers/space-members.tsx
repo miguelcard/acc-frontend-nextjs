@@ -6,7 +6,7 @@ import { Box, List, ListItemAvatar, ListItemButton, ListItemText, Typography } f
 import CircularProgress from '@mui/material/CircularProgress';
 import UserAvatar from '@/components/shared/UserAvatar/user-avatar';
 import { MembersListEditable } from './members-list-editable';
-import { useSpaceMembers, useUser } from '@/lib/hooks/queries';
+import { SPACE_MEMBERS_LIST_LIMIT, useSpaceMembers, useUser } from '@/lib/hooks/queries';
 import { MemberProfileModal } from './member-profile-modal';
 import { visibleScrollbarSx } from './visible-scrollbar';
 
@@ -107,8 +107,7 @@ export function MembersList({ spaceId }: { spaceId: number }) {
  * Client component that fetches members and renders MembersListEditable with remove functionality.
  */
 export function MembersListWithRemove({ spaceId }: { spaceId: number }) {
-    const maxMembersShown: number = 20;
-    const { data: response, isLoading: membersLoading } = useSpaceMembers(spaceId, maxMembersShown);
+    const { data: response, isLoading: membersLoading } = useSpaceMembers(spaceId, SPACE_MEMBERS_LIST_LIMIT);
     const { data: currentUser, isLoading: userLoading } = useUser();
 
     const loading = membersLoading || userLoading;

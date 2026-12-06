@@ -88,6 +88,9 @@ export function useSpaceMembers(spaceId: number, limit: number) {
     });
 }
 
+/** Number of members fetched for the member lists, shared so the React Query cache entry is reused. */
+export const SPACE_MEMBERS_LIST_LIMIT = 20;
+
 /**
  * Pending invitations of a space (unaccepted and unexpired), the ones holding a seat.
  */
@@ -99,6 +102,16 @@ export function usePendingInvites(spaceId: number) {
         enabled: !authLoading && !!firebaseUser && spaceId > 0,
         staleTime: 2 * 60 * 1000,
     });
+}
+
+/**
+ * True when the current user has the 'admin' role in the given space.
+ */
+export function useIsSpaceAdmin(spaceId: number): boolean {
+    const { data: members } = useSpaceMembers(spaceId, SPACE_MEMBERS_LIST_LIMIT);
+    const { data: currentUser } = useUser();
+    const currentMember = members?.results?.find((m: { id: number }) => m.id === currentUser?.id);
+    return currentMember?.spacerole?.role === 'admin';
 }
 
 // ────────────────────────────────────────────────────────────

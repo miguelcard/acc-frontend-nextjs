@@ -1,5 +1,5 @@
 'use client';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import Box from '@mui/material/Box';
@@ -39,6 +39,7 @@ function useSpaceIdFromUrl(): number {
 }
 
 export default function SingleSpaceClient() {
+    const router = useRouter();
     const id = useSpaceIdFromUrl();
     const { loading: authLoading } = useAuth();
     const { data: space, isLoading: spaceLoading, isError: spaceError } = useSpace(id);
@@ -147,16 +148,27 @@ export default function SingleSpaceClient() {
                         {/* Back button box */}
                         <BackButtonAutoRouted />
                         
-                        {/* Space avatar and title box */}
-                        <Box sx={{
-                            margin: "auto",
-                            display: "flex",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            gap: "10px",
-                            minWidth: 0,
-                            mx: 1,
-                        }}>
+                        {/* Space avatar and title box — links to the "About space" page */}
+                        <Box
+                            component="button"
+                            type="button"
+                            onClick={() => router.push(`/spaces/${id}/about`)}
+                            aria-label="About space"
+                            sx={{
+                                margin: "auto",
+                                display: "flex",
+                                justifyContent: "center",
+                                alignItems: "center",
+                                gap: "10px",
+                                minWidth: 0,
+                                mx: 1,
+                                p: 0,
+                                border: 'none',
+                                background: 'none',
+                                font: 'inherit',
+                                cursor: 'pointer',
+                            }}
+                        >
                             <Avatar
                                 sx={{
                                     width: 44,
@@ -192,7 +204,7 @@ export default function SingleSpaceClient() {
                             </Avatar>
                             {/* Space title */}
                             <Typography
-                                // component="span"
+                                component="span"
                                 fontWeight="700"
                                 fontSize="1em"
                                 color="secondary"
