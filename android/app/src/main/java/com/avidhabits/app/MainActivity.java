@@ -1,5 +1,66 @@
 package com.avidhabits.app;
 
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 import com.getcapacitor.BridgeActivity;
 
-public class MainActivity extends BridgeActivity {}
+public class MainActivity extends BridgeActivity {
+
+    private View navigationBarScrim;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        int scrimColor = ContextCompat.getColor(this, R.color.navigationBarScrim);
+
+        // Pre-Android 15: the system draws the navigation bar itself and honours this color.
+        // Not set on newer versions: some devices still apply it, which would stack on top of
+        // the scrim below and make the bar look opaque.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            getWindow().setNavigationBarColor(scrimColor);
+        }
+
+        // Android 15+ (edge-to-edge is enforced): the web content is drawn behind the navigation
+        // bar, so we paint our own scrim behind the buttons.
+        navigationBarScrim = new View(this);
+        navigationBarScrim.setBackgroundColor(scrimColor);
+        ViewGroup content = findViewById(android.R.id.content);
+        content.addView(
+            navigationBarScrim,
+            new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM)
+        );
+
+        ViewCompat.setOnApplyWindowInsetsListener(getWindow().getDecorView(), (view, insets) -> {
+            // The tappable inset is only non-zero with the 3-button navigation. With gesture
+            // navigation there are no buttons to protect, so no scrim is drawn.
+            Insets tappable = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.tappableElement());
+            ViewGroup.LayoutParams params = navigationBarScrim.getLayoutParams();
+            if (params.height != tappable.bottom) {
+                params.height = tappable.bottom;
+                navigationBarScrim.setLayoutParams(params);
+            }
+            return ViewCompat.onApplyWindowInsets(view, insets);
+        });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Capacitor's SystemBars plugin applies the status bar's icon style to the navigation bar
+        // too (dark icons). The scrim is dark, so the navigation buttons must be light.
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+            .setAppearanceLightNavigationBars(false);
+    }
+}
