@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { InviteMembers } from './invite-members';
+import { INVITE_TOAST_DURATION_MS, InviteMembers } from './invite-members';
 import { CustomSnackbar } from '@/components/shared/Snackbar/snackbar';
 
 interface InviteMembersWithFeedbackProps {
@@ -13,13 +13,14 @@ interface InviteMembersWithFeedbackProps {
  */
 export function InviteMembersWithFeedback({ spaceId }: InviteMembersWithFeedbackProps) {
     const [openToast, setOpenToast] = useState<boolean>(false);
+    const [toastText, setToastText] = useState<string>('');
 
-    // Auto-close toast after 4 seconds
+    // Auto-close toast after the invite toast duration
     useEffect(() => {
         if (openToast) {
             const timer = setTimeout(() => {
                 setOpenToast(false);
-            }, 4000);
+            }, INVITE_TOAST_DURATION_MS);
             return () => clearTimeout(timer);
         }
     }, [openToast]);
@@ -31,7 +32,9 @@ export function InviteMembersWithFeedback({ spaceId }: InviteMembersWithFeedback
         setOpenToast(false);
     };
 
-    const handleToastOpen = () => {
+    // The message depends on what happened: an existing user was added, or an invitation email was sent
+    const handleToastOpen = (message?: string) => {
+        setToastText(message ?? 'Invitation email sent!');
         setOpenToast(true);
     };
 
@@ -44,7 +47,8 @@ export function InviteMembersWithFeedback({ spaceId }: InviteMembersWithFeedback
             <CustomSnackbar
                 isOpen={openToast}
                 handleCloseToast={handleToastClose}
-                text="Invitation email sent!"
+                text={toastText}
+                autoHideDuration={INVITE_TOAST_DURATION_MS}
             />
         </>
     );

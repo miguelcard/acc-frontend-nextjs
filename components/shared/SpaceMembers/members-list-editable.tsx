@@ -13,6 +13,7 @@ import RemoveModeratorIcon from '@mui/icons-material/RemoveModerator';
 import { CustomSnackbar } from '@/components/shared/Snackbar/snackbar';
 import { WarningConfirmationForm } from '@/components/shared/WarningConfirmationForm/warning-confirmation-form';
 import { MemberProfileModal } from './member-profile-modal';
+import { visibleScrollbarSx } from './visible-scrollbar';
 
 interface MembersListEditableProps {
     members: MemberT[];
@@ -98,7 +99,7 @@ export function MembersListEditable({ members, totalCount, spaceId, currentUserI
                     {errorMessage}
                 </Typography>
             )}
-            <List sx={{ width: '100%', bgcolor: 'transparent', maxHeight: 300, overflow: 'auto' }}>
+            <List sx={{ width: '100%', bgcolor: 'transparent', maxHeight: 300, ...visibleScrollbarSx }}>
                 {members.map((member: MemberT) => (
                     <ListItem
                         key={member.id}

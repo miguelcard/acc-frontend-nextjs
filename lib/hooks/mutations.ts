@@ -12,6 +12,7 @@ import {
     patchHabit,
     deleteHabit,
     createSpaceRole,
+    revokePendingInvite,
     deleteSpaceRole,
     removeUserFromSpace,
     updateSpaceRole,
@@ -126,6 +127,18 @@ export function useCreateSpaceRole(spaceId: number) {
     });
 }
 
+export function useRevokePendingInvite(spaceId: number) {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: ({ inviteId }: { inviteId: number }) => revokePendingInvite(spaceId, inviteId),
+        // Runs even when the call resolved with `{ error }` (e.g. the invite was already accepted),
+        // so the list is always refreshed to what the server really has.
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: queryKeys.spaceInvites(spaceId) });
+        },
+    });
+}
+
 export function useDeleteSpaceRole() {
     const qc = useQueryClient();
     return useMutation({
@@ -164,10 +177,13 @@ export function useUpdateSpaceRole(spaceId: number) {
 // User
 // ────────────────────────────────────────────────────────────
 
-export function usePatchUser() {
+export function usePatchUser(options: { attemptWhenOffline?: boolean } = {}) {
     const qc = useQueryClient();
     return useMutation({
         mutationFn: (formData: FormikValues) => patchUser(formData),
+        // By default a save waits (spinning) until the connection is back. With attemptWhenOffline it is tried
+        // right away and fails like any other error, for places that must not hang (e.g. the username prompt).
+        networkMode: options.attemptWhenOffline ? 'always' : 'online',
         onSuccess: () => {
             qc.invalidateQueries({ queryKey: queryKeys.user });
         },

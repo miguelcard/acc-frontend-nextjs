@@ -1,7 +1,25 @@
 import { getIdToken } from '@/lib/auth/firebase-auth';
 import { getAppCheckToken } from '@/lib/firebase-app-check';
+import { USERNAME_REQUIRED_EVENT } from '@/lib/auth/username-required-event';
 
 const REQUEST_TIMEOUT_MS = 9000;
+
+/**
+ * The backend refuses everything except choosing a username while an account has none. Tell the app, so the
+ * username gate can ask for one even when this device still remembers an old "username chosen" flag
+ * (e.g. the account was deleted on the backend while the device kept its session).
+ */
+async function announceIfUsernameRequired(response: Response): Promise<void> {
+    if (response.status !== 403 || typeof window === 'undefined') return;
+    try {
+        const body = await response.clone().json();
+        if (body?.error?.code === 'USERNAME_REQUIRED') {
+            window.dispatchEvent(new Event(USERNAME_REQUIRED_EVENT));
+        }
+    } catch {
+        // not a JSON body: nothing to announce
+    }
+}
 
 /**
  * Injects the App Check token header into a Headers object.
@@ -54,12 +72,15 @@ export async function authenticatedFetch(
             const retryController = new AbortController();
             const retryTimeoutId = setTimeout(() => retryController.abort(), REQUEST_TIMEOUT_MS);
             try {
-                return await fetch(input, { ...init, headers, signal: retryController.signal });
+                const retried = await fetch(input, { ...init, headers, signal: retryController.signal });
+                await announceIfUsernameRequired(retried);
+                return retried;
             } finally {
                 clearTimeout(retryTimeoutId);
             }
         }
     }
 
+    await announceIfUsernameRequired(response);
     return response;
 }

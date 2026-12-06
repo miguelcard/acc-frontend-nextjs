@@ -7,14 +7,16 @@ type SnackbarProps = {
     text: string;
     isOpen: boolean;
     handleCloseToast: () => void;
+    /** How long the toast stays open, in ms. */
+    autoHideDuration?: number;
 }
 
-export const CustomSnackbar = ({ text, isOpen, handleCloseToast}: SnackbarProps) => {
+export const CustomSnackbar = ({ text, isOpen, handleCloseToast, autoHideDuration = 4000 }: SnackbarProps) => {
 
     return (
         <Snackbar
             open={isOpen}
-            autoHideDuration={4000}
+            autoHideDuration={autoHideDuration}
             onClose={handleCloseToast}
             anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
             sx={{ pt: 2 }}

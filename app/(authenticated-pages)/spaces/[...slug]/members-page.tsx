@@ -7,6 +7,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import CircularProgress from '@mui/material/CircularProgress';
 import { BackButtonAutoRouted } from '@/components/shared/back-button-auto-routed';
 import { MembersListWithRemove } from '@/components/shared/SpaceMembers/space-members';
+import { PendingInvitesList } from '@/components/shared/SpaceMembers/pending-invites-list';
 import { InviteMembersWithFeedback } from '@/components/space/MoreOptionsMenu/invite-members-with-feedback';
 import { Avatar } from '@mui/material';
 import { SpaceIconLogic } from '@/components/shared/space-icon';
@@ -82,6 +83,7 @@ export default function SpaceMembersClient() {
                 {/* Members Section */}
                 <Box>
                     <MembersListWithRemove spaceId={id} />
+                    <PendingInvitesList spaceId={id} />
                 </Box>
 
                 {/* Invite New Members Section */}

@@ -26,6 +26,8 @@ export type SpaceT = {
     description?: string;
     tags?: string[];
     members_count?: number;
+    /** Max members this space can have (creator included), set by the backend according to the plan. */
+    members_limit?: number;
     habits_count?: number;
     space_habits?: HabitT[];
     created_at?: string;
@@ -109,6 +111,8 @@ export type CreateHabitT = {
 
 export type UserT = {
     id: number;
+    /** True when the backend has no user for this session yet: the username still has to be chosen. */
+    profile_pending?: boolean;
     user_spaces: number[];
     username: string;
     name: any | null;
@@ -150,6 +154,20 @@ export type MemberT = {
     about: any;
     is_active: boolean;
     spacerole?: SpaceRoleT;
+};
+
+/**
+ * An invitation sent to an email without an account that is still waiting to be accepted.
+ * It holds one of the space's seats until it is accepted, revoked or expires.
+ */
+export type PendingInviteT = {
+    id: number;
+    email: string;
+    invited_by_username: string | null;
+    created_at: string;
+    expires_at: string;
+    /** True when the current user is a space admin or sent this invite, so they can cancel it. */
+    can_revoke: boolean;
 };
 
 /**

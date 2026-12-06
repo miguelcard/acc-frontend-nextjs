@@ -129,6 +129,11 @@ export async function createSpaceRole(formData: FormikValues, spaceId: number) {
             if (res.status >= 500 && typeof errorResp?.detail === 'string') {
                 return { error: errorResp.detail };
             }
+            // Structured errors carry a code the frontend maps to a message (e.g. SPACE_MEMBER_LIMIT_REACHED).
+            // Must come before the legacy extraction below, which would return the whole `error` object.
+            if (errorResp?.error?.code) {
+                return { error: getApiErrorMessage(errorResp) };
+            }
             // Handle DRF field-level ValidationError: {"username_email": "No user found..."}
             const fieldError: string | undefined = typeof errorResp?.username_email === 'string' ? errorResp.username_email : undefined;
             const customErrorMessageIfExists: string | undefined = fieldError ?? extractCustomErrorMessageIfExists(errorResp);
@@ -143,6 +148,40 @@ export async function createSpaceRole(formData: FormikValues, spaceId: number) {
 }
 
 // ----- Invite flow for new (non-existing) users -----
+
+/**
+ * Cancels a pending invitation: frees its seat in the space and makes its link stop working.
+ * Allowed to space admins and to the person who sent the invite.
+ * @returns `{}` on success, or `{ error }` with a message safe to show the user
+ */
+export async function revokePendingInvite(spaceId: number, inviteId: number): Promise<{ error?: string }> {
+    const url = `${API}/v1/spaces/${spaceId}/invites/${inviteId}`;
+
+    try {
+        const res = await authenticatedFetch(url, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+        });
+
+        if (!res.ok) {
+            const errorResp = await res.json().catch(() => ({}));
+            console.warn('revokePendingInvite Error: status ' + res.status);
+            if (res.status === 403 && typeof (errorResp as any)?.detail === 'string') {
+                return { error: (errorResp as any).detail };
+            }
+            if (res.status === 404) {
+                // already accepted, already cancelled, or the space is gone
+                return { error: 'This invitation is no longer pending.' };
+            }
+            return { error: GENERIC_ERROR_MESSAGE };
+        }
+
+        return {}; // 204 No Content
+    } catch (error) {
+        console.warn('revokePendingInvite server action Error: ', getErrorMessage(error));
+        return { error: GENERIC_ERROR_MESSAGE };
+    }
+}
 
 /**
  * Fetches the details of a pending invite token.
@@ -169,17 +208,28 @@ export async function getInviteDetails(
 /**
  * Accepts a pending invite after the user has created their account.
  * The backend validates that request.user.email matches the invite email.
+ *
+ * A person who just signed up through the invite link has no user on the backend yet: the `username`
+ * they chose is sent here and the backend creates their user together with the membership.
+ * `usernameError` is true when the failure is about the username, so the caller can ask for another one.
  */
-export async function acceptInvite(token: string): Promise<{ detail?: string; space_id?: number; error?: string }> {
+export async function acceptInvite(
+    token: string,
+    username?: string,
+): Promise<{ detail?: string; space_id?: number; error?: string; usernameError?: boolean }> {
     const url = `${API}/v1/invites/accept/`;
     try {
         const res = await authenticatedFetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ token }),
+            body: JSON.stringify(username ? { token, username } : { token }),
         });
         if (!res.ok) {
             const errorResp = await res.json().catch(() => ({}));
+            const usernameMessage = (errorResp as any)?.username?.[0];
+            if (typeof usernameMessage === 'string') {
+                return { error: usernameMessage, usernameError: true };
+            }
             return { error: (errorResp as any)?.detail ?? GENERIC_ERROR_MESSAGE };
         }
         return await res.json();
@@ -443,7 +493,9 @@ export async function patchUser(formData: FormikValues) {
             const errorResp = await res.json();
             console.warn('patchUser Error: ' + getErrorMessage(errorResp));
             console.warn(JSON.stringify(errorResp));
-            return { error: GENERIC_ERROR_MESSAGE };
+            // Username problems (taken, invalid) come back as {"username": ["..."]}: show them as they are
+            const usernameMessage = errorResp?.username?.[0];
+            return { error: typeof usernameMessage === 'string' ? usernameMessage : GENERIC_ERROR_MESSAGE };
         }
         
         return await res.json();

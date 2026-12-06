@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @jest-environment jsdom
  */
 import React from 'react';
@@ -8,6 +8,7 @@ import { InviteMembers } from '@/components/space/MoreOptionsMenu/invite-members
 import { UsernameSetupGate } from '@/components/auth/UsernameSetupGate/username-setup-gate';
 import { getUsernameEmailSuggestions, checkUsernameOrEmailExist } from '@/lib/fetch-mutations';
 import { getUser } from '@/lib/fetch-queries';
+import { USERNAME_REQUIRED_EVENT } from '@/lib/auth/username-required-event';
 
 jest.mock('@/lib/fetch-mutations', () => ({
     getUsernameEmailSuggestions: jest.fn(),
@@ -20,10 +21,17 @@ jest.mock('@/lib/fetch-queries', () => ({
 
 const mockCreateSpaceRole = jest.fn();
 const mockPatchUser = jest.fn();
+const mockUsePatchUser = jest.fn();
 jest.mock('@/lib/hooks/mutations', () => ({
     useCreateSpaceRole: () => ({ mutateAsync: mockCreateSpaceRole }),
-    usePatchUser: () => ({ mutateAsync: mockPatchUser }),
+    usePatchUser: (...args: unknown[]) => {
+        mockUsePatchUser(...args);
+        return { mutateAsync: mockPatchUser };
+    },
 }));
+
+let mockIsOnline = true;
+jest.mock('@/lib/hooks/useNetworkStatus', () => ({ useNetworkStatus: () => mockIsOnline }));
 
 jest.mock('@/lib/auth/auth-context', () => ({
     useAuth: () => ({ user: { uid: 'firebase-uid-1' } }),
@@ -36,9 +44,10 @@ const mockGetUser = getUser as jest.Mock;
 beforeEach(() => {
     jest.clearAllMocks();
     localStorage.clear();
+    mockIsOnline = true;
 });
 
-// ─── Invite members box ──────────────────────────────────────────────────────
+// â”€â”€â”€ Invite members box â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 describe('InviteMembers', () => {
     it('suggests a username regardless of the case typed', async () => {
@@ -109,7 +118,40 @@ describe('InviteMembers', () => {
             space: 7,
             role: 'member',
         });
-        await waitFor(() => expect(handleToastOpen).toHaveBeenCalledWith('Member added to the space!'));
+        await waitFor(() => expect(handleToastOpen).toHaveBeenCalledWith('User successfully invited!'));
+    });
+
+    it('announces the invitation email when the backend invited an email without an account', async () => {
+        mockSuggestions.mockResolvedValue({ results: [] });
+        mockCreateSpaceRole.mockResolvedValue({ detail: 'Invitation email sent to new@example.com', invited: true });
+        const handleToastOpen = jest.fn();
+        const user = userEvent.setup();
+        render(<InviteMembers spaceId={7} handleToastOpen={handleToastOpen} />);
+
+        await user.type(screen.getByRole('combobox'), 'new@example.com');
+        await user.click(screen.getByRole('button', { name: /invite/i }));
+
+        await waitFor(() =>
+            expect(handleToastOpen).toHaveBeenCalledWith('Invitation email sent! They can join once they create an account.'),
+        );
+    });
+
+    it('clears the previous error when a new attempt is submitted', async () => {
+        mockSuggestions.mockResolvedValue({ results: [] });
+        mockCreateSpaceRole.mockResolvedValueOnce({ error: 'No user found with username or email "Nobody".' });
+        mockCreateSpaceRole.mockResolvedValueOnce({ id: 99 });
+        const user = userEvent.setup();
+        render(<InviteMembers spaceId={7} handleToastOpen={jest.fn()} />);
+
+        await user.type(screen.getByRole('combobox'), 'Nobody');
+        await user.click(screen.getByRole('button', { name: /invite/i }));
+        expect(await screen.findByText(/No user found/)).toBeTruthy();
+
+        // the field is cleared after a submit, so the user types the next name
+        await user.type(screen.getByRole('combobox'), 'Somebody');
+        await user.click(screen.getByRole('button', { name: /invite/i }));
+        await waitFor(() => expect(mockCreateSpaceRole).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(screen.queryByText(/No user found/)).toBeNull());
     });
 
     it('lets the backend decide for free-typed values and shows its error', async () => {
@@ -126,7 +168,7 @@ describe('InviteMembers', () => {
     });
 });
 
-// ─── Username setup gate (after anonymous sign-in) ───────────────────────────
+// â”€â”€â”€ Username setup gate (after anonymous sign-in) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 describe('UsernameSetupGate', () => {
     async function renderGateNeedingSetup() {
@@ -150,6 +192,114 @@ describe('UsernameSetupGate', () => {
         );
         expect(await screen.findByText('app content')).toBeTruthy();
         expect(screen.queryByPlaceholderText('username')).toBeNull();
+    });
+
+    it('asks for a username when the backend has no user for this session yet', async () => {
+        mockGetUser.mockResolvedValue({ id: null, username: null, profile_pending: true });
+        render(
+            <UsernameSetupGate>
+                <div>app content</div>
+            </UsernameSetupGate>,
+        );
+        expect(await screen.findByPlaceholderText('username')).toBeTruthy();
+        expect(screen.queryByText('app content')).toBeNull();
+    });
+
+    it('does NOT let the user in when the account cannot be loaded, and offers to retry', async () => {
+        mockGetUser.mockRejectedValueOnce(new Error('offline'));
+        render(
+            <UsernameSetupGate>
+                <div>app content</div>
+            </UsernameSetupGate>,
+        );
+
+        expect(await screen.findByText(/couldn.t load your account/i)).toBeTruthy();
+        expect(screen.queryByText('app content')).toBeNull();
+
+        mockGetUser.mockResolvedValue({ username: 'miggy' });
+        await userEvent.setup().click(screen.getByRole('button', { name: /try again/i }));
+
+        expect(await screen.findByText('app content')).toBeTruthy();
+        expect(mockGetUser).toHaveBeenCalledTimes(2);
+    });
+
+    it('a retry that finds no username yet shows the form', async () => {
+        mockGetUser.mockRejectedValueOnce(new Error('offline'));
+        render(
+            <UsernameSetupGate>
+                <div>app content</div>
+            </UsernameSetupGate>,
+        );
+        await screen.findByText(/couldn.t load your account/i);
+
+        mockGetUser.mockResolvedValue({ username: null, profile_pending: true });
+        await userEvent.setup().click(screen.getByRole('button', { name: /try again/i }));
+
+        expect(await screen.findByPlaceholderText('username')).toBeTruthy();
+    });
+
+    it('a pending-profile answer shows the form and a later "username required" event re-checks even with a stale flag', async () => {
+        localStorage.setItem('username_configured_firebase-uid-1', 'true'); // this device remembers a chosen username
+        render(
+            <UsernameSetupGate>
+                <div>app content</div>
+            </UsernameSetupGate>,
+        );
+        expect(await screen.findByText('app content')).toBeTruthy();
+        expect(mockGetUser).not.toHaveBeenCalled();
+
+        // the backend no longer has that account: it refuses a request with USERNAME_REQUIRED
+        mockGetUser.mockResolvedValue({ id: null, username: null, profile_pending: true });
+        window.dispatchEvent(new Event(USERNAME_REQUIRED_EVENT));
+
+        expect(await screen.findByPlaceholderText('username')).toBeTruthy();
+        expect(screen.queryByText('app content')).toBeNull();
+        expect(localStorage.getItem('username_configured_firebase-uid-1')).toBeNull();
+    });
+
+    it('does not loop when the backend keeps answering "username required" (throttled)', async () => {
+        localStorage.setItem('username_configured_firebase-uid-1', 'true');
+        render(
+            <UsernameSetupGate>
+                <div>app content</div>
+            </UsernameSetupGate>,
+        );
+        await screen.findByText('app content');
+
+        // the check finds a real username, so the app comes back, yet requests keep being refused
+        mockGetUser.mockResolvedValue({ id: 3, username: 'miggy' });
+        window.dispatchEvent(new Event(USERNAME_REQUIRED_EVENT));
+        await waitFor(() => expect(mockGetUser).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(localStorage.getItem('username_configured_firebase-uid-1')).toBe('true'));
+        await screen.findByText('app content');
+
+        window.dispatchEvent(new Event(USERNAME_REQUIRED_EVENT));
+        window.dispatchEvent(new Event(USERNAME_REQUIRED_EVENT));
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        expect(mockGetUser).toHaveBeenCalledTimes(1);
+    });
+
+    it('says so when the user is offline, instead of leaving the button spinning, and saves once back online', async () => {
+        const user = userEvent.setup();
+        const input = await renderGateNeedingSetup();
+        mockIsOnline = false;
+
+        await user.type(input, 'miggy');
+        const button = screen.getByRole('button', { name: /continue/i });
+        await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+        await user.click(button);
+
+        expect(await screen.findByText(/you're offline/i)).toBeTruthy();
+        expect(mockPatchUser).not.toHaveBeenCalled();
+        expect(screen.queryByText('app content')).toBeNull();
+        // the button is usable again (no spinner), so the user can retry
+        expect((screen.getByRole('button', { name: /continue/i }) as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it('saves the username straight away instead of waiting for a connection (the status can be wrong)', async () => {
+        await renderGateNeedingSetup();
+        expect(mockUsePatchUser).toHaveBeenCalledWith({ attemptWhenOffline: true });
     });
 
     it('lowercases the input and disables auto-capitalization', async () => {

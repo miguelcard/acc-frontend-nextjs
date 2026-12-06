@@ -122,8 +122,13 @@ export const getApiErrorMessage = (errorResponse: ApiError): string => {
             return `The user ${metaData.username} already belongs to a maximum of ${metaData.limit} groups.`;
         case 'FREE_HABIT_CREATE_LIMIT_REACHED':
             return `You have already reached the maximum amount of ${metaData.limit} habits that each user can create in this space.`;
+        case 'SPACE_MEMBER_LIMIT_REACHED':
+            return `This space has reached the maximum of ${metaData.limit} members. Remove a member or cancel a pending invitation to free up a seat.`;
         case 'RATE_LIMIT_EXCEEDED':
-            return 'Too many requests. Please wait a moment and try again.';
+            // The backend sends the limit, the window and optionally what is being limited (e.g. "invitations")
+            return metaData.limit && metaData.window
+                ? `You've reached the limit of ${metaData.limit} ${metaData.action ?? 'requests'} per ${metaData.window}. Please try again later.`
+                : 'Too many requests. Please wait a moment and try again.';
         default:
             return 'Something went wrong. Please refresh the page or try again.';
     }

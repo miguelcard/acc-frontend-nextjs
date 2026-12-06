@@ -1,9 +1,10 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth/auth-context';
+import { USERNAME_REQUIRED_EVENT } from '@/lib/auth/username-required-event';
 import { getUser } from '@/lib/fetch-queries';
-import { checkUsernameOrEmailExist } from '@/lib/fetch-mutations';
 import { usePatchUser } from '@/lib/hooks/mutations';
+import { useNetworkStatus } from '@/lib/hooks/useNetworkStatus';
 import { UserT } from '@/lib/types-and-constants';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -15,10 +16,11 @@ import Link from '@mui/material/Link';
 import NextLink from 'next/link';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import { usernameSchema } from '@/lib/username-validation';
 
 /**
- * Prefix that the backend assigns to auto-generated usernames for Firebase anonymous users.
- * Used only as a fallback heuristic — the primary check is a localStorage flag.
+ * Prefix that the backend assigns to auto-generated usernames. Only accounts created before usernames
+ * were required at the backend still carry it, but they must keep being asked for a real one.
  */
 const AUTO_USERNAME_PREFIX = 'fb_';
 
@@ -26,31 +28,9 @@ function getLocalStorageKey(uid: string): string {
     return `username_configured_${uid}`;
 }
 
-/**
- * Yup validation schema for the username field.
- * Reuses the same rules as the original signup form:
- * - 3–20 chars, alphanumeric + dashes/underscores
- * - Async uniqueness check against backend
- */
+/** Yup validation schema for the form: the shared username rules, see lib/username-validation. */
 const usernameValidationSchema = Yup.object().shape({
-    username: Yup
-        .string()
-        .required('Username is required')
-        .min(3, 'Username must be at least 3 characters')
-        .max(20, 'Username must be at most 20 characters')
-        .matches(
-            /^[a-zA-Z0-9_-]+$/,
-            'Username can only contain letters, numbers, dashes, and underscores'
-        )
-        .test('no-reserved-prefix', 'Username cannot start with "fb_"', function (value) {
-            if (!value) return true;
-            return !value.toLowerCase().startsWith('fb_');
-        })
-        .test('unique', 'Username is already taken', async function (value) {
-            if (!value || value.length < 3) return true; // skip check for incomplete input
-            const exists = await checkUsernameOrEmailExist(value, null);
-            return !exists.username_taken;
-        }),
+    username: usernameSchema,
 });
 
 interface UsernameSetupGateProps {
@@ -58,22 +38,30 @@ interface UsernameSetupGateProps {
 }
 
 /**
- * Gate component that prompts new anonymous users to choose a personalized username
+ * Gate component that prompts new users (guests included) to choose a personalized username
  * before they can access the authenticated pages.
  *
  * Detection logic:
  * 1. Check localStorage for `username_configured_<firebase_uid>` flag → if set, skip
- * 2. Otherwise, fetch user from backend and check if username starts with the auto-generated prefix
- * 3. If yes → show the "Choose your username" form
+ * 2. Otherwise, fetch the user from the backend. A user needs to choose a username when the backend has
+ *    no user for this session yet (`profile_pending`, the normal case for a new guest: the backend only
+ *    creates the user when the username is chosen), or still has an auto-generated `fb_` username.
+ * 3. If so → show the "Choose your username" form
  * 4. After submit → set the localStorage flag so they're never prompted again
+ *
+ * If the account cannot be loaded the gate does NOT let the user through (they would use the app
+ * without a username): it offers to retry instead.
  */
 export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
     const { user } = useAuth();
     const uid = user?.uid;
     const [needsSetup, setNeedsSetup] = useState<boolean | null>(null); // null = checking
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0); // bumped to retry loading the account
     const [submitting, setSubmitting] = useState(false);
     const [apiError, setApiError] = useState<string | null>(null);
-    const patchUserMutation = usePatchUser();
+    const patchUserMutation = usePatchUser({ attemptWhenOffline: true });
+    const isOnline = useNetworkStatus();
 
     useEffect(() => {
         if (!uid) return;
@@ -90,13 +78,14 @@ export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
         // go back to "checking" so the app is not rendered yet. Otherwise its parallel first requests
         // race with this one while the backend is still creating the new user.
         setNeedsSetup(null);
+        setLoadFailed(false);
         let cancelled = false;
 
         // Slow path: check backend
         getUser()
             .then((backendUser: UserT) => {
                 if (cancelled) return;
-                if (backendUser.username?.startsWith(AUTO_USERNAME_PREFIX)) {
+                if (backendUser.profile_pending || !backendUser.username || backendUser.username.startsWith(AUTO_USERNAME_PREFIX)) {
                     setNeedsSetup(true);
                 } else {
                     // Username was already personalized (e.g. set on a previous device)
@@ -105,19 +94,42 @@ export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
                 }
             })
             .catch(() => {
-                // Can't determine, let them through rather than blocking
-                if (!cancelled) setNeedsSetup(false);
+                // Can't determine whether a username is needed: do not let them through without one
+                if (!cancelled) setLoadFailed(true);
             });
 
         return () => {
             cancelled = true;
         };
+    }, [uid, attempt]);
+
+    // The backend refused a request because this account has no username (e.g. the device remembers an old
+    // "username chosen" flag but the account is gone from the backend): forget the flag and check again.
+    // Throttled, so a backend that keeps answering inconsistently cannot make this loop.
+    const lastRecheck = useRef(0);
+    useEffect(() => {
+        if (!uid) return;
+        const onUsernameRequired = () => {
+            const now = Date.now();
+            if (now - lastRecheck.current < 10_000) return;
+            lastRecheck.current = now;
+            localStorage.removeItem(getLocalStorageKey(uid));
+            setAttempt((n) => n + 1);
+        };
+        window.addEventListener(USERNAME_REQUIRED_EVENT, onUsernameRequired);
+        return () => window.removeEventListener(USERNAME_REQUIRED_EVENT, onUsernameRequired);
     }, [uid]);
 
     const formik = useFormik({
         initialValues: { username: '' },
         validationSchema: usernameValidationSchema,
         onSubmit: async (values) => {
+            // Without a connection the save cannot work: say so instead of leaving the button spinning
+            if (!isOnline) {
+                setApiError("You're offline. Check your connection and try again.");
+                return;
+            }
+
             setSubmitting(true);
             setApiError(null);
 
@@ -137,6 +149,22 @@ export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
             setSubmitting(false);
         },
     });
+
+    // The account could not be loaded: offer to retry instead of letting the user in without a username
+    if (loadFailed) {
+        return (
+            <Container component="main" maxWidth="sm">
+                <Box sx={{ mt: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                    <Typography variant="body1" color="text.secondary" textAlign="center">
+                        We couldn&apos;t load your account. Please check your connection and try again.
+                    </Typography>
+                    <Button variant="contained" color="secondary" onClick={() => setAttempt((n) => n + 1)}>
+                        Try again
+                    </Button>
+                </Box>
+            </Container>
+        );
+    }
 
     // Still checking whether setup is needed
     if (needsSetup === null) {

@@ -5,20 +5,50 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query-keys';
-import { getUser, getSpace, getUserSpaces, getUsersFromSpace, getAllUserRecurrentHabits, getXPStats, getMemberPublicStats } from '@/lib/fetch-queries';
+import { getUser, getSpace, getUserSpaces, getUsersFromSpace, getAllUserRecurrentHabits, getXPStats, getMemberPublicStats, getPendingInvites } from '@/lib/fetch-queries';
 import { getAllHabitsAndCheckmarksFromSpace } from '@/lib/fetch-mutations';
 import { useAuth } from '@/lib/auth/auth-context';
+import { USERNAME_REQUIRED_EVENT } from '@/lib/auth/username-required-event';
 
 // ────────────────────────────────────────────────────────────
 // User
 // ────────────────────────────────────────────────────────────
+
+/** The backend has no user for this session yet (no username chosen): there is no profile to show. */
+const USERNAME_REQUIRED_ERROR_CODE = 'USERNAME_REQUIRED';
+
+function usernameRequiredError(): Error {
+    // a code instead of an Error subclass: `instanceof` is unreliable for subclasses of Error on older JS targets
+    return Object.assign(new Error('Username required'), { code: USERNAME_REQUIRED_ERROR_CODE });
+}
+
+function isUsernameRequiredError(error: unknown): boolean {
+    return (error as { code?: string } | null)?.code === USERNAME_REQUIRED_ERROR_CODE;
+}
+
+/**
+ * Loads the profile of the signed-in user. When the backend answers that the profile is still pending it is
+ * NOT returned as data (pages would crash on its missing username): the username gate is told to ask for one,
+ * and the query fails instead.
+ */
+async function getProfile() {
+    const user = await getUser();
+    if (user?.profile_pending) {
+        if (typeof window !== 'undefined') window.dispatchEvent(new Event(USERNAME_REQUIRED_EVENT));
+        throw usernameRequiredError();
+    }
+    return user;
+}
+
 export function useUser() {
     const { user: firebaseUser, loading: authLoading } = useAuth();
     return useQuery({
         queryKey: queryKeys.user,
-        queryFn: getUser,
+        queryFn: getProfile,
         enabled: !authLoading && !!firebaseUser,
         staleTime: 5 * 60 * 1000, // 5 minutes
+        // a missing username will not fix itself by asking again
+        retry: (failureCount, error) => !isUsernameRequiredError(error) && failureCount < 1,
     });
 }
 
@@ -53,6 +83,19 @@ export function useSpaceMembers(spaceId: number, limit: number) {
     return useQuery({
         queryKey: queryKeys.spaceMembers(spaceId, limit),
         queryFn: () => getUsersFromSpace(spaceId, limit),
+        enabled: !authLoading && !!firebaseUser && spaceId > 0,
+        staleTime: 2 * 60 * 1000,
+    });
+}
+
+/**
+ * Pending invitations of a space (unaccepted and unexpired), the ones holding a seat.
+ */
+export function usePendingInvites(spaceId: number) {
+    const { user: firebaseUser, loading: authLoading } = useAuth();
+    return useQuery({
+        queryKey: queryKeys.spaceInvites(spaceId),
+        queryFn: () => getPendingInvites(spaceId),
         enabled: !authLoading && !!firebaseUser && spaceId > 0,
         staleTime: 2 * 60 * 1000,
     });

@@ -16,6 +16,9 @@ export const queryKeys = {
             ? (['space', spaceId, 'members', limit] as const)
             : (['space', spaceId, 'members'] as const),
 
+    // ---- Space pending invites (nested under the space key, so invalidating the space refreshes them too) ----
+    spaceInvites: (spaceId: number) => ['space', spaceId, 'invites'] as const,
+
     // ---- Space checkmarks (date-range pagination) ----
     spaceCheckmarks: (spaceId: number, dateRange?: string) =>
         dateRange !== undefined

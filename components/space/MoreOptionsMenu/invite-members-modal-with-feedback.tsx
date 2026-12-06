@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { InviteMembers } from './invite-members';
+import { INVITE_TOAST_DURATION_MS, InviteMembers } from './invite-members';
 import { CustomSnackbar } from '@/components/shared/Snackbar/snackbar';
 
 interface InviteMembersModalWithFeedbackProps {
@@ -28,12 +28,12 @@ export function InviteMembersModalWithFeedback({ spaceId, children }: InviteMemb
         setOpenToast(true);
     };
 
-    // Auto-close toast after 4 seconds
+    // Auto-close toast after the invite toast duration
     useEffect(() => {
         if (openToast) {
             const timer = setTimeout(() => {
                 setOpenToast(false);
-            }, 4000);
+            }, INVITE_TOAST_DURATION_MS);
             return () => clearTimeout(timer);
         }
     }, [openToast]);
@@ -50,6 +50,7 @@ export function InviteMembersModalWithFeedback({ spaceId, children }: InviteMemb
                 isOpen={openToast}
                 handleCloseToast={handleToastClose}
                 text={toastText}
+                autoHideDuration={INVITE_TOAST_DURATION_MS}
             />
         </>
     );

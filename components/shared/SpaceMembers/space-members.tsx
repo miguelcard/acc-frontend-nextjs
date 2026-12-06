@@ -8,6 +8,7 @@ import UserAvatar from '@/components/shared/UserAvatar/user-avatar';
 import { MembersListEditable } from './members-list-editable';
 import { useSpaceMembers, useUser } from '@/lib/hooks/queries';
 import { MemberProfileModal } from './member-profile-modal';
+import { visibleScrollbarSx } from './visible-scrollbar';
 
 /**
  * Group of avatars from users fetched from a specific space
@@ -68,7 +69,7 @@ export function MembersList({ spaceId }: { spaceId: number }) {
             <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
                 Members ({response.count})
             </Typography>
-            <List sx={{ width: '100%', bgcolor: 'background.paper', maxHeight: 300, overflow: 'auto' }}>
+            <List sx={{ width: '100%', bgcolor: 'background.paper', maxHeight: 300, ...visibleScrollbarSx }}>
                 {response.results.map((member: MemberT) => (
                     <ListItemButton
                         key={member.id}

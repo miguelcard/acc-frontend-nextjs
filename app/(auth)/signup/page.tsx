@@ -18,6 +18,9 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
 import { useAuth } from '@/lib/auth/auth-context';
 import { getInviteDetails, acceptInvite } from '@/lib/fetch-mutations';
+import { getUser } from '@/lib/fetch-queries';
+import { UserT } from '@/lib/types-and-constants';
+import { getUsernameError } from '@/lib/username-validation';
 import { ForgotPasswordButton } from '@/components/auth/ForgotPasswordButton/forgot-password-button';
 import { PasswordField } from '@/components/auth/PasswordField/password-field';
 
@@ -41,12 +44,35 @@ function SignUpContent() {
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [username, setUsername] = useState('');
+    const [usernameError, setUsernameError] = useState('');
+    // The backend said this account still has no username (e.g. the username was rejected after the email
+    // was already linked, or a registered account that never chose one): ask for it in any mode.
+    const [needsUsername, setNeedsUsername] = useState(false);
+    // This session may already have a user with a chosen username (a guest who used the app before opening the
+    // invite link). Then there is nothing to choose, and their own username must not be reported as "taken".
+    const [hasProfile, setHasProfile] = useState(false);
     const [mode, setMode] = useState<Mode>('signup');
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState('');
     // This session already has an account that can't be used for the invite (e.g. an earlier attempt
     // linked a mistyped email): the only way forward is to start over with a fresh guest session.
     const [stuck, setStuck] = useState(false);
+
+    // A new account is created here, so its username is chosen here too: the backend creates the user
+    // together with the membership. Existing users already have one.
+    const showUsername = !hasProfile && ((mode === 'signup' && !alreadyRegistered) || needsUsername);
+
+    // Find out whether this session already has a user with a username
+    useEffect(() => {
+        getUser()
+            .then((current: UserT) => {
+                setHasProfile(!current.profile_pending && !!current.username && !current.username.startsWith('fb_'));
+            })
+            .catch(() => {
+                // unknown: keep asking, the backend ignores the username of users that already have one
+            });
+    }, []);
 
     async function handleStartOver() {
         await signOut();
@@ -76,9 +102,21 @@ function SignUpContent() {
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setFormError('');
+        setUsernameError('');
         setSubmitting(true);
 
         try {
+            // The username is checked first: linking the email below cannot be undone from this page, so
+            // nothing must be linked if the username would be refused afterwards.
+            if (showUsername) {
+                const usernameProblem = await getUsernameError(username);
+                if (usernameProblem) {
+                    setUsernameError(usernameProblem);
+                    setSubmitting(false);
+                    return;
+                }
+            }
+
             // Registered users already have an email account; the backend verifies
             // it matches the invite, so only anonymous users need linking / sign-in.
             if (!alreadyRegistered) {
@@ -104,10 +142,17 @@ function SignUpContent() {
             }
 
             // Backend syncs email automatically on next request (authentication.py).
-            // Accept the invite — backend checks request.user.email === invite.email.
-            const result = await acceptInvite(token);
+            // Accept the invite — backend checks request.user.email === invite.email, and creates the
+            // user with the chosen username when this is a brand-new account.
+            const result = showUsername ? await acceptInvite(token, username) : await acceptInvite(token);
             if (result.error) {
-                setFormError(result.error);
+                if (result.usernameError) {
+                    // The account is already linked at this point: keep asking for a username
+                    setNeedsUsername(true);
+                    setUsernameError(result.error);
+                } else {
+                    setFormError(result.error);
+                }
                 setSubmitting(false);
                 return;
             }
@@ -161,6 +206,23 @@ function SignUpContent() {
         );
     }
 
+    const usernameField = showUsername ? (
+        <TextField
+            label="Username"
+            value={username}
+            onChange={(e) => {
+                setUsername(e.target.value.toLowerCase());
+                setUsernameError('');
+            }}
+            error={Boolean(usernameError)}
+            helperText={usernameError || 'This is how other members will know you.'}
+            required
+            fullWidth
+            autoComplete="off"
+            slotProps={{ htmlInput: { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } }}
+        />
+    ) : null;
+
     return (
         <Box
             display="flex"
@@ -193,7 +255,8 @@ function SignUpContent() {
                     </Button>
                 )}
 
-                {alreadyRegistered ? (
+                {alreadyRegistered ? (<>
+                    {usernameField}
                     <Button
                         type="submit"
                         variant="contained"
@@ -203,7 +266,7 @@ function SignUpContent() {
                     >
                         {submitting ? <CircularProgress size={22} color="inherit" /> : 'Join space'}
                     </Button>
-                ) : (<>
+                </>) : (<>
                 <TextField
                     label="Email"
                     type="email"
@@ -224,6 +287,8 @@ function SignUpContent() {
                 />
 
                 {mode === 'signin' && <ForgotPasswordButton email={email} />}
+
+                {usernameField}
 
                 <Button
                     type="submit"

@@ -26,6 +26,11 @@ interface UsernameResult {
     username: string;
 }
 
+/** How long the "invited" toast stays visible (one second longer than the default 4s). */
+export const INVITE_TOAST_DURATION_MS = 5000;
+export const INVITE_EMAIL_SENT_MESSAGE = 'Invitation email sent! They can join once they create an account.';
+export const USER_INVITED_MESSAGE = 'User successfully invited!';
+
 /**
  * Component using the FormikStepper to add members/users to the space
  * @param space
@@ -78,6 +83,9 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
      * Submits the request to the server action which adds the user to a space / creates a SpaceRole
      */
     async function submitAddUserToSpace(values: FormikValues, spaceId: number) {
+        // a new attempt starts: drop the error of the previous one
+        setErrorMessage(undefined);
+
         // add extra values that are required in the request
         values.space = spaceId;
         values.role = 'member';
@@ -91,10 +99,9 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
         }
 
         // Backend distinguishes between adding an existing user immediately (SpaceRole object,
-        // no `invited` flag) and creating a pending invite for an unregistered email (`invited: true`).
-        const toastMessage = createdSpaceRole?.invited
-            ? 'Invitation email sent! They can join once they create an account.'
-            : 'Member added to the space!';
+        // no `invited` flag, no email is sent) and creating a pending invite for an unregistered
+        // email (`invited: true`, an invitation email is sent).
+        const toastMessage = createdSpaceRole?.invited ? INVITE_EMAIL_SENT_MESSAGE : USER_INVITED_MESSAGE;
         handleToastOpen?.(toastMessage);
         handleCloseDialog?.();
     }

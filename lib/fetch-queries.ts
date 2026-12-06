@@ -4,7 +4,7 @@
 //       error state, retries, and isError properly.
 import { authenticatedFetch } from '@/lib/authenticated-fetch';
 import { getErrorMessage } from '@/lib/utils/utils';
-import { HabitT, MemberPublicStatsT, XPStatsT } from '@/lib/types-and-constants';
+import { HabitT, MemberPublicStatsT, PaginatedResponse, PendingInviteT, XPStatsT } from '@/lib/types-and-constants';
 
 
 // ----- Spaces -----
@@ -92,6 +92,26 @@ export async function getUsersFromSpace(spaceId: number, resultsNumber: number) 
         throw new Error(getErrorMessage(users) || 'Failed to fetch space members');
     }
     return users;
+}
+
+
+/**
+ * Lists the pending invitations of a space (the ones currently holding a seat).
+ * The backend never returns the invite token.
+ * @returns paginated list of pending invites
+ */
+export async function getPendingInvites(spaceId: number): Promise<PaginatedResponse<PendingInviteT>> {
+    const url = `${process.env.NEXT_PUBLIC_API}/v1/spaces/${spaceId}/invites/`;
+
+    const res = await authenticatedFetch(url, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+    });
+    const invites = await res.json();
+    if (!res.ok) {
+        throw new Error(getErrorMessage(invites) || 'Failed to fetch pending invites');
+    }
+    return invites as PaginatedResponse<PendingInviteT>;
 }
 
 
