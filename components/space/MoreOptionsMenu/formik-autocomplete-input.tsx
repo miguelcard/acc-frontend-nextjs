@@ -10,21 +10,24 @@ import { FormikContextType, FormikValues, useFormikContext } from 'formik';
 export function FormikAutocompleteInput({ params }: { params: any }) {
     const { errors, setFieldValue }: FormikContextType<FormikValues> = useFormikContext();
 
-    const keyProp = `${params.InputLabelProps.htmlFor}-${params.id}`;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omitted from the spread on purpose
-    const { InputLabelProps, id, ...inputProps } = params;
+    // MUI 9 passes the Autocomplete wiring through `params.slotProps` (input, htmlInput, inputLabel)
+    const { id, slotProps: autocompleteSlotProps, ...rest } = params;
+    const keyProp = `${autocompleteSlotProps.inputLabel.htmlFor}-${id}`;
 
     return (
         <TextField
             name="input"
             key={keyProp}
-            {...inputProps}
-            inputProps={{ ...inputProps.inputProps, autoCapitalize: 'none', autoCorrect: 'off' }}
+            {...rest}
             label="Username or Email"
             error={Boolean(errors.username_email)}
             helperText={errors.username_email || ''}
-            onBlur={() => setFieldValue('username_email', inputProps.inputProps.value)}
+            onBlur={() => setFieldValue('username_email', autocompleteSlotProps.htmlInput.value)}
             autoFocus
+            slotProps={{
+                input: autocompleteSlotProps.input,
+                htmlInput: { ...autocompleteSlotProps.htmlInput, autoCapitalize: 'none', autoCorrect: 'off' },
+            }}
         />
     );
 }

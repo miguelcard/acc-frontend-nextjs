@@ -41,15 +41,28 @@ export function LogoutFormikStepper() {
                 buttonColorVariant='secondary'
             >
                 <FormikStep>
-                    <Box display="flex" justifyContent="center" alignItems="center" flexDirection="column"
-                        paddingBottom={2}
-                    >
+                    <Box
+                        sx={{
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            flexDirection: "column",
+                            paddingBottom: 2
+                        }}>
                         {errorMessage ? (
-                            <Typography width="100%" display="inline-flex" justifyContent="center" color="error.light">
+                            <Typography
+                                sx={{
+                                    width: "100%",
+                                    display: "inline-flex",
+                                    justifyContent: "center",
+                                    color: "error.light"
+                                }}>
                                 {errorMessage}
                             </Typography>
                         ) :
-                            <Typography color={'black'} fontSize={'0.9em'} align='left' >
+                            <Typography color={'black'} align='left' sx={{
+                                fontSize: '0.9em'
+                            }} >
                                 Are you sure you want to log out? You can sign back in with your email and password.
                             </Typography>}
                     </Box>

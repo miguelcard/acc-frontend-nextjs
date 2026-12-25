@@ -15,19 +15,23 @@ interface Props {
 export function BackButtonBarWithText({ text, backButtonPath, sx = {} }: Props) {
     return (
         <Box
-            position="relative"
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
             sx={{
-                px: 1, py: 2,
+                position: "relative",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                px: 1,
+                py: 2,
                 minWidth: 0,
-                width: '100%',
-            }}
-        >
+                width: '100%'
+            }}>
 
             {/* Back button box */}
-            <Box position="absolute" left={0}>
+            <Box
+                sx={{
+                    position: "absolute",
+                    left: 0
+                }}>
                 <Link href={'/' + backButtonPath}>
                     <IconButton
                         aria-label="back" size="small">
@@ -67,5 +71,5 @@ export function BackButtonBarWithText({ text, backButtonPath, sx = {} }: Props) 
                 </Typography>
             </Box>
         </Box>
-    )
+    );
 }

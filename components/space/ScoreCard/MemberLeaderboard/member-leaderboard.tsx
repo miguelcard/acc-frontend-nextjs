@@ -72,18 +72,18 @@ function CompletionRing({ score }: { score: number }) {
     return (
         <Box
             component='svg'
-            width={SIZE}
-            height={SIZE}
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             sx={{
+                width: SIZE,
+                height: SIZE,
                 flexShrink: 0,
                 transform: 'rotate(-90deg)',
                 ...animationStyle,
+
                 ...(isComplete && !animVariant && {
                     filter: 'drop-shadow(0 0 3px #FFD700)',
-                }),
-            }}
-        >
+                })
+            }}>
             {/* Track */}
             <circle
                 cx={SIZE / 2}
@@ -137,7 +137,13 @@ export function MemberLeaderboard({ members, spaceHabits, checkedDates, currentU
                     borderRadius: '8px',
                 }}
             >
-                <Typography fontWeight={600} fontSize='0.95em' sx={{ flex: 1, textAlign: 'center' }}>
+                <Typography
+                    sx={{
+                        fontWeight: 600,
+                        fontSize: '0.95em',
+                        flex: 1,
+                        textAlign: 'center'
+                    }}>
                     Weekly Scorecard
                 </Typography>
                 <ExpandMoreIcon
@@ -165,12 +171,14 @@ export function MemberLeaderboard({ members, spaceHabits, checkedDates, currentU
 
                                 {/* Username */}
                                 <Typography
-                                    fontSize='0.82em'
-                                    fontWeight={isCurrentUser ? 700 : 400}
                                     color={isCurrentUser ? 'secondary.main' : 'text.primary'}
                                     noWrap
-                                    sx={{ flex: 1, minWidth: 0 }}
-                                >
+                                    sx={{
+                                        fontSize: '0.82em',
+                                        fontWeight: isCurrentUser ? 700 : 400,
+                                        flex: 1,
+                                        minWidth: 0
+                                    }}>
                                     {member.username}{isCurrentUser ? ' (you)' : ''}
                                 </Typography>
 

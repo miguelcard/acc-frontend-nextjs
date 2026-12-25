@@ -35,7 +35,14 @@ export default function SignupFirstForm({ formik }: SignupFormProps) {
                     alignItems: 'center',
                 }}
             >
-                <Typography component="h1" variant="h5" fontWeight="600" className={styles['register__action-text']} sx={{ pb: 3 }}>
+                <Typography
+                    component="h1"
+                    variant="h5"
+                    className={styles['register__action-text']}
+                    sx={{
+                        fontWeight: "600",
+                        pb: 3
+                    }}>
                     Let{`'`}s get you started!
                 </Typography>
                 <Box component="form" onSubmit={formik.handleSubmit} sx={{ mt: 1 }}>
@@ -87,14 +94,16 @@ export default function SignupFirstForm({ formik }: SignupFormProps) {
                         onChange={formik.handleChange}
                         error={formik.touched.password && Boolean(formik.errors.password)}
                         helperText={formik.touched.password && formik.errors.password}
-                        InputProps={{
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    <IconButton aria-label="toggle password" edge="end" onClick={() => setShowPassword(!showPassword)}>
-                                        {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                                    </IconButton>
-                                </InputAdornment>
-                            ),
+                        slotProps={{
+                            input: {
+                                endAdornment: (
+                                    <InputAdornment position="end">
+                                        <IconButton aria-label="toggle password" edge="end" onClick={() => setShowPassword(!showPassword)}>
+                                            {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                                        </IconButton>
+                                    </InputAdornment>
+                                ),
+                            }
                         }}
                     />
                     <Button className={styles['auth__form-button']} type="submit" fullWidth variant="contained" sx={{ my: 3 }}>

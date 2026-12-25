@@ -63,11 +63,15 @@ export default function CreateSpaceForm({ step, setStep, handleCloseDialog }: Cr
                         name: string().max(32).required('Space name is required'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         <Field fullWidth name="name" component={TextFieldFormikMui} label="Space Name" variant="standard" autoFocus />
                     </Box>
 
-                    <Typography fontSize={"0.8em"} >
+                    <Typography sx={{
+                        fontSize: "0.8em"
+                    }} >
                         <Link href="/how-to-join-spaces" underline="hover" color='secondary' component={NextLink}>
                             {'Trying to join an existing space instead?'}
                         </Link>
@@ -81,7 +85,9 @@ export default function CreateSpaceForm({ step, setStep, handleCloseDialog }: Cr
                         description: string().max(220, 'A maximum of 220 characters is allowed'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         {/* for this field the normal MUI TextField is used in order to allow validation on change, which was not supported out of the box from the formik-mui library */}
                         <Field name="description">
                             {({ field, form, meta }: any) => (
@@ -111,7 +117,14 @@ export default function CreateSpaceForm({ step, setStep, handleCloseDialog }: Cr
                 {/* TODO step to add other users to your space by UN /  PW -> InviteMembers Component */}
             </FormikStepper>
             {errorMessage &&
-                <Typography width="100%" display="inline-flex" justifyContent="center" color="error.light" whiteSpace='pre-line' >
+                <Typography
+                    sx={{
+                        width: "100%",
+                        display: "inline-flex",
+                        justifyContent: "center",
+                        color: "error.light",
+                        whiteSpace: 'pre-line'
+                    }}>
                     {errorMessage}
                 </Typography>
             }

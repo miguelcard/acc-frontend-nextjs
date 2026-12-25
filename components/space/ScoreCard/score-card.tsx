@@ -65,8 +65,12 @@ export function ScoreCard({ currentUser, spaceHabits, members, spaceId }: ScoreC
     };
 
     return (
-        <Box mb={9}>
-            <Box mt={2}>
+        <Box sx={{
+            mb: 9
+        }}>
+            <Box sx={{
+                mt: 2
+            }}>
                 <MemberLeaderboard
                     members={members}
                     spaceHabits={spaceHabits}

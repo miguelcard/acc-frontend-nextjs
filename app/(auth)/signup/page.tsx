@@ -191,7 +191,13 @@ function SignUpContent() {
 
     if (inviteLoading) {
         return (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    minHeight: "60vh"
+                }}>
                 <CircularProgress color="secondary" />
             </Box>
         );
@@ -199,7 +205,15 @@ function SignUpContent() {
 
     if (inviteError) {
         return (
-            <Box display="flex" flexDirection="column" alignItems="center" gap={2} mt={8} px={2}>
+            <Box
+                sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 2,
+                    mt: 8,
+                    px: 2
+                }}>
                 <Alert severity="error" sx={{ maxWidth: 480, width: '100%' }}>{inviteError}</Alert>
             </Box>
         );
@@ -224,23 +238,28 @@ function SignUpContent() {
 
     return (
         <Box
-            display="flex"
-            flexDirection="column"
-            alignItems="center"
-            justifyContent="center"
-            minHeight="60vh"
-            px={2}
-        >
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: "60vh",
+                px: 2
+            }}>
             <Box
                 component="form"
                 onSubmit={handleSubmit}
                 sx={{ width: '100%', maxWidth: 440, display: 'flex', flexDirection: 'column', gap: 2 }}
             >
                 <Box sx={{ mb: 1 }}>
-                    <Typography variant="h5" fontWeight={700} gutterBottom>
+                    <Typography variant="h5" gutterBottom sx={{
+                        fontWeight: 700
+                    }}>
                         {alreadyRegistered ? 'Join space' : mode === 'signup' ? 'Create your account' : 'Sign in to accept invite'}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         You&apos;ve been invited to join <strong>{spaceName}</strong>.
                         {maskedEmail && <> This invite is for <strong>{maskedEmail}</strong>.</>}
                     </Typography>
@@ -303,7 +322,9 @@ function SignUpContent() {
                 </Button>
 
                 {mode === 'signup' && (
-                    <Typography variant="body2" align="center" color="text.secondary">
+                    <Typography variant="body2" align="center" sx={{
+                        color: "text.secondary"
+                    }}>
                         Already have an account?{' '}
                         <Button
                             variant="text"
@@ -324,7 +345,13 @@ function SignUpContent() {
 export default function SignUp() {
     return (
         <Suspense fallback={
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    minHeight: "60vh"
+                }}>
                 <CircularProgress color="secondary" />
             </Box>
         }>

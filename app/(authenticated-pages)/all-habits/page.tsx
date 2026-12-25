@@ -37,7 +37,14 @@ export default function AllHabitsOverview() {
   }
 
   if (loading && !groupedHabits) {
-    return <Box py={6} display="flex" justifyContent="center"><CircularProgress color="secondary" size={60} /></Box>;
+    return (
+      <Box
+        sx={{
+          py: 6,
+          display: "flex",
+          justifyContent: "center"
+        }}><CircularProgress color="secondary" size={60} /></Box>
+    );
   }
 
   if (!groupedHabits) {
@@ -48,13 +55,20 @@ export default function AllHabitsOverview() {
     <Container component="section" maxWidth="lg">
       <CssBaseline />
       <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        flexDirection="column"
-        width="100%"
-      >
-        <Typography fontSize='1.3em' fontWeight={800} pb={1} pt={2} >
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          flexDirection: "column",
+          width: "100%"
+        }}>
+        <Typography
+          sx={{
+            fontSize: '1.3em',
+            fontWeight: 800,
+            pb: 1,
+            pt: 2
+          }}>
           All my Habits by Space
         </Typography>
         <AllUserHabitsView
@@ -64,5 +78,5 @@ export default function AllHabitsOverview() {
         ></AllUserHabitsView>
       </Box>
     </Container>
-  )
+  );
 }

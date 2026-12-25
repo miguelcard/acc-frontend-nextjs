@@ -109,11 +109,23 @@ const BottomActionButtonSmall = ({ icon, ...rest }: { icon: React.ReactNode; [ke
 
 export const CreateHabitDialogTitle = () => (
     // mb: -1 offsets part of the DialogTitle's bottom padding to keep the title close to the input
-    <Box display="flex" justifyContent="center" alignItems="center" flexDirection="column" sx={{ mb: -1 }}>
+    <Box
+        sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            flexDirection: "column",
+            mb: -1
+        }}>
         <Box sx={{ my: 0.5 }}>
             <img src={createHabitImage.src ?? createHabitImage} width={130} alt="habit" style={{ height: 'auto' }} />
         </Box>
-        <Typography fontWeight={600} fontSize="1em" pb={0.5}>
+        <Typography
+            sx={{
+                fontWeight: 600,
+                fontSize: "1em",
+                pb: 0.5
+            }}>
             Create new Habit
         </Typography>
     </Box>

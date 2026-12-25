@@ -36,99 +36,105 @@ export const FullScreenHabitScoreCard = ({ dates, ownerHabits, checkedDates, use
     const deleteCheckmarkMutation = useDeleteCheckmark(spaceId);
 
     return (
-    <TableContainer component={Paper} sx={{ display: { xs: 'none', sm: 'block' } }}>
-        <Table
-            sx={{
-                minWidth: 700,
-                padding: 0.5,
-                position: 'relative',
-            }}
-            aria-label="Score Card"
-        >
-            {/* ============================= Heading HHf */}
-            <TableHead>
-                <StyledTableRow>
-                    <StyledTableCell align="left">
-                    </StyledTableCell>
-                    {dates.map((date, index) => {
-                        const isToday = date.toDateString() === new Date().toDateString();
+        <TableContainer component={Paper} sx={{ display: { xs: 'none', sm: 'block' } }}>
+            <Table
+                sx={{
+                    minWidth: 700,
+                    padding: 0.5,
+                    position: 'relative',
+                }}
+                aria-label="Score Card"
+            >
+                {/* ============================= Heading HHf */}
+                <TableHead>
+                    <StyledTableRow>
+                        <StyledTableCell align="left">
+                        </StyledTableCell>
+                        {dates.map((date, index) => {
+                            const isToday = date.toDateString() === new Date().toDateString();
 
-                        const splited = date.toDateString().split(' ');
-                        return (
-                            <StyledTableCell key={index} align="right">
-                                <Typography
-                                    fontSize={20}
-                                    fontWeight={700}
-                                    color={isToday ? 'secondary' : '#fff'}
-                                    textTransform={'capitalize'}
-                                    width={'100%'}
-                                    letterSpacing={-0.4}
-                                >
-                                    {splited[0]}
-                                </Typography>
-                                <Typography fontSize={10} color={isToday ? '#655dff' : '#fff'} whiteSpace={'nowrap'}>
-                                    {splited[1]} {splited[2]}
-                                </Typography>
-                            </StyledTableCell>
-                        );
-                    })}
-                </StyledTableRow>
-            </TableHead>
-
-            {/* ============================= body HTf */}
-            <TableBody>
-                {ownerHabits
-                    .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-                    .map((habit, index) => {
-                        return (
-                            <StyledTableRow key={index}>
-                                {/* ============================= Habit Title HTf */}
-                                <StyledTableCell component="th" scope="row">
-                                    <Box component={'div'} className={styles['habit_title_container']}>
-                                        <Typography className={styles['habit_title']} title={habit.title}>
-                                            {setMaxStringLength(habit.title, 20)}
-                                        </Typography>
-                                        {habit.owner === user.id && <HabitOptionsMenu habit={habit} />}
-                                    </Box>
+                            const splited = date.toDateString().split(' ');
+                            return (
+                                <StyledTableCell key={index} align="right">
+                                    <Typography
+                                        color={isToday ? 'secondary' : '#fff'}
+                                        sx={{
+                                            fontSize: 20,
+                                            fontWeight: 700,
+                                            textTransform: 'capitalize',
+                                            width: '100%',
+                                            letterSpacing: -0.4
+                                        }}>
+                                        {splited[0]}
+                                    </Typography>
+                                    <Typography
+                                        color={isToday ? '#655dff' : '#fff'}
+                                        sx={{
+                                            fontSize: 10,
+                                            whiteSpace: 'nowrap'
+                                        }}>
+                                        {splited[1]} {splited[2]}
+                                    </Typography>
                                 </StyledTableCell>
-                                {/* ============================= CheckMarks HCf */}
-                                {dates.map((date, i) => {
-                                    const checkmark = checkedDates[date.toDateString()] && checkedDates[date.toDateString()][habit.id];
+                            );
+                        })}
+                    </StyledTableRow>
+                </TableHead>
 
-                                    const toggle = () => toggleCheckmark(date, habit, checkmark, setCheckedDates, addCheckmarkMutation.mutateAsync, deleteCheckmarkMutation.mutateAsync);
+                {/* ============================= body HTf */}
+                <TableBody>
+                    {ownerHabits
+                        .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+                        .map((habit, index) => {
+                            return (
+                                <StyledTableRow key={index}>
+                                    {/* ============================= Habit Title HTf */}
+                                    <StyledTableCell component="th" scope="row">
+                                        <Box component={'div'} className={styles['habit_title_container']}>
+                                            <Typography className={styles['habit_title']} title={habit.title}>
+                                                {setMaxStringLength(habit.title, 20)}
+                                            </Typography>
+                                            {habit.owner === user.id && <HabitOptionsMenu habit={habit} />}
+                                        </Box>
+                                    </StyledTableCell>
+                                    {/* ============================= CheckMarks HCf */}
+                                    {dates.map((date, i) => {
+                                        const checkmark = checkedDates[date.toDateString()] && checkedDates[date.toDateString()][habit.id];
 
-                                    return (
-                                        <StyledTableCell key={i} align="right">
-                                            <Checkbox
-                                                title={`"${habit.title}": ${date.toDateString()}`}
-                                                disabled={ !isWithinLast7Days(date) || habit.owner !== user.id}
-                                                checked={Boolean(checkmark)}
-                                                onChange={toggle}
-                                                sx={{
-                                                    scale: { sm: '1.1', md: '1.2' },
-                                                    color: 'black',
-                                                    '&.Mui-disabled': {
-                                                        '&.Mui-checked': {
-                                                            opacity: 0.5,
+                                        const toggle = () => toggleCheckmark(date, habit, checkmark, setCheckedDates, addCheckmarkMutation.mutateAsync, deleteCheckmarkMutation.mutateAsync);
+
+                                        return (
+                                            <StyledTableCell key={i} align="right">
+                                                <Checkbox
+                                                    title={`"${habit.title}": ${date.toDateString()}`}
+                                                    disabled={ !isWithinLast7Days(date) || habit.owner !== user.id}
+                                                    checked={Boolean(checkmark)}
+                                                    onChange={toggle}
+                                                    sx={{
+                                                        scale: { sm: '1.1', md: '1.2' },
+                                                        color: 'black',
+                                                        '&.Mui-disabled': {
+                                                            '&.Mui-checked': {
+                                                                opacity: 0.5,
+                                                            },
                                                         },
-                                                    },
-                                                    '&.Mui-checked': {
-                                                        color: '#00c04b',
-                                                    },
-                                                }}
-                                                icon={<RadioButtonUncheckedIcon />}
-                                                // checkedIcon={<CancelOutlinedIcon sx={{ color: '#00c04b' }} />}
-                                                checkedIcon={<TaskAltIcon />}
-                                            />
-                                        </StyledTableCell>
-                                    );
-                                })}
-                            </StyledTableRow>
-                        );
-                    })}
-            </TableBody>
-        </Table>
-    </TableContainer>
+                                                        '&.Mui-checked': {
+                                                            color: '#00c04b',
+                                                        },
+                                                    }}
+                                                    icon={<RadioButtonUncheckedIcon />}
+                                                    // checkedIcon={<CancelOutlinedIcon sx={{ color: '#00c04b' }} />}
+                                                    checkedIcon={<TaskAltIcon />}
+                                                />
+                                            </StyledTableCell>
+                                        );
+                                    })}
+                                </StyledTableRow>
+                            );
+                        })}
+                </TableBody>
+            </Table>
+        </TableContainer>
     );
 };
 

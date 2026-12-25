@@ -28,18 +28,29 @@ export default function Login() {
 
     return (
         <Container component="main" maxWidth="xs">
-            <Box display="flex" flexDirection="column" gap={2} mt={8} px={1}>
-                <Typography component="h1" variant="h5" fontWeight={700}>
+            <Box
+                sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 2,
+                    mt: 8,
+                    px: 1
+                }}>
+                <Typography component="h1" variant="h5" sx={{
+                    fontWeight: 700
+                }}>
                     Log in
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>
                     Sign in with the email and password of your existing account.
                 </Typography>
                 <Alert severity="warning">
                     The guest profile on this device will be replaced. Its habits and spaces won&apos;t be carried over.
                 </Alert>
                 <SignInForm onSignedIn={() => router.replace('/spaces')} />
-                <Button component={NextLink} href="/spaces" variant="text" color="inherit" sx={{ textTransform: 'none' }}>
+                <Button component={NextLink} nativeButton={false} href="/spaces" variant="text" color="inherit" sx={{ textTransform: 'none' }}>
                     Continue as guest
                 </Button>
             </Box>

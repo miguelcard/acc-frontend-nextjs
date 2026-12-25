@@ -11,7 +11,7 @@ import { PaginatedResponse } from '@/lib/types-and-constants';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutlineOutlined';
 import { FormikAutocompleteInput } from './formik-autocomplete-input';
 
 interface InviteMembersProps {
@@ -109,12 +109,21 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
     return (
         <>
             {children && (
-                <Box mb={2}>
+                <Box sx={{
+                    mb: 2
+                }}>
                     {children}
                 </Box>
             )}
-            <Box display="flex" alignItems="center" pb={1}>
-                <Typography variant="subtitle2" fontWeight={600}>
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    pb: 1
+                }}>
+                <Typography variant="subtitle2" sx={{
+                    fontWeight: 600
+                }}>
                     Invite New Member
                 </Typography>
                 <IconButton
@@ -154,7 +163,9 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
                         username_email: string().required('Value is required'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         <Field
                             fullWidth
                             name="username_email"
@@ -179,7 +190,13 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
                 </FormikStep>
             </FormikStepper>
             {errorMessage ? (
-                <Typography width="100%" display="inline-flex" justifyContent="center" color="error.light">
+                <Typography
+                    sx={{
+                        width: "100%",
+                        display: "inline-flex",
+                        justifyContent: "center",
+                        color: "error.light"
+                    }}>
                     {errorMessage}
                 </Typography>
             ) : null}

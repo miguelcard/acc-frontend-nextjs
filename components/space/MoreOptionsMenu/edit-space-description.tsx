@@ -53,7 +53,9 @@ export function EditSpaceDescription({ space, handleCloseDialog }: EditSpaceDesc
                             .max(220, 'A maximum of 220 characters is allowed'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         {/* for this field the normal MUI TextField is used in order to allow validation on change, which was not supported out of the box from the formik-mui library */}
                         <Field name="description">
                             {({ field, form, meta }: any) => (
@@ -79,12 +81,18 @@ export function EditSpaceDescription({ space, handleCloseDialog }: EditSpaceDesc
                         </Field>
                     </Box>
                     {errorMessage &&
-                        <Typography width="100%" display="inline-flex" justifyContent="center" color="error.light">
+                        <Typography
+                            sx={{
+                                width: "100%",
+                                display: "inline-flex",
+                                justifyContent: "center",
+                                color: "error.light"
+                            }}>
                             {errorMessage}
                         </Typography>
                     }
                 </FormikStep>
             </FormikStepper>
         </>
-    )
+    );
 }

@@ -63,7 +63,14 @@ export default function SingleSpaceClient() {
     }
 
     if (loading && !hasData) {
-        return <Box py={6} display="flex" justifyContent="center"><CircularProgress color="secondary" size={60} /></Box>;
+        return (
+            <Box
+                sx={{
+                    py: 6,
+                    display: "flex",
+                    justifyContent: "center"
+                }}><CircularProgress color="secondary" size={60} /></Box>
+        );
     }
 
     if (!space || !user) {
@@ -86,13 +93,13 @@ export default function SingleSpaceClient() {
         >
             <CssBaseline />
             <Box
-                display="flex"
-                position="relative"
-                justifyContent="center"
-                // alignItems="center"
-                flexDirection="column"
-                width="100%"
-            >
+                sx={{
+                    display: "flex",
+                    position: "relative",
+                    justifyContent: "center",
+                    flexDirection: "column",
+                    width: "100%"
+                }}>
                 {/* Thin portal-rendered strip that covers only the status bar zone.
                     Portaled onto document.body so it is never inside the PullToRefresh
                     transform tree and always stays viewport-fixed regardless of pull.
@@ -138,11 +145,15 @@ export default function SingleSpaceClient() {
                         boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
                     }}
                 >
-                    <Box display="flex" alignItems="center" justifyContent="space-between"
+                    <Box
                         sx={{
-                            px: 1, py: 1,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            px: 1,
+                            py: 1,
                             minWidth: 0,
-                            width: '100%',
+                            width: '100%'
                         }}>
 
                         {/* Back button box */}
@@ -205,24 +216,26 @@ export default function SingleSpaceClient() {
                             {/* Space title */}
                             <Typography
                                 component="span"
-                                fontWeight="700"
-                                fontSize="1em"
                                 color="secondary"
                                 sx={{
+                                    fontWeight: "700",
+                                    fontSize: "1em",
                                     whiteSpace: 'noWrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
+
                                     '@media (max-width: 600px)': {
                                         fontSize: '1em',
                                     },
+
                                     '@media (max-width: 450px)': {
                                         fontSize: '0.9em',
                                     },
+
                                     '@media (max-width: 370px)': {
                                         fontSize: '0.85em',
-                                    },
-                                }}
-                            >
+                                    }
+                                }}>
                                 {setMaxStringLength(name, 40)}
                             </Typography>
                         </Box>

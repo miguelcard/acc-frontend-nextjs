@@ -19,15 +19,21 @@ export default function QueryError({
 }: QueryErrorProps) {
     return (
         <Box
-            display="flex"
-            flexDirection="column"
-            alignItems="center"
-            justifyContent="center"
-            gap={2}
-            py={6}
-            px={2}
-        >
-            <Typography color="text.secondary" textAlign="center" fontSize="0.95rem">
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 2,
+                py: 6,
+                px: 2
+            }}>
+            <Typography
+                sx={{
+                    color: "text.secondary",
+                    textAlign: "center",
+                    fontSize: "0.95rem"
+                }}>
                 {message}
             </Typography>
             {onRetry && (

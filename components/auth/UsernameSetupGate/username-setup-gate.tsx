@@ -184,7 +184,12 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
         return (
             <Container component="main" maxWidth="sm">
                 <Box sx={{ mt: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                    <Typography variant="body1" color="text.secondary" textAlign="center">
+                    <Typography
+                        variant="body1"
+                        sx={{
+                            color: "text.secondary",
+                            textAlign: "center"
+                        }}>
                         We couldn&apos;t load your account. Please check your connection and try again.
                     </Typography>
                     <Button variant="contained" color="secondary" onClick={retryLoading}>
@@ -198,7 +203,13 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
     // Still checking whether setup is needed
     if (needsSetup === null) {
         return (
-            <Box display="flex" justifyContent="center" alignItems="center" height="80vh">
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "80vh"
+                }}>
                 <CircularProgress color="secondary" size={60} />
             </Box>
         );
@@ -216,10 +227,22 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
                         alignItems: 'center',
                     }}
                 >
-                    <Typography component="h1" variant="h5" fontWeight={700} pb={2}>
+                    <Typography
+                        component="h1"
+                        variant="h5"
+                        sx={{
+                            fontWeight: 700,
+                            pb: 2
+                        }}>
                         Choose your username
                     </Typography>
-                    <Typography variant="body1" color="text.secondary" pb={4} textAlign="center">
+                    <Typography
+                        variant="body1"
+                        sx={{
+                            color: "text.secondary",
+                            pb: 4,
+                            textAlign: "center"
+                        }}>
                         Your username is how other community members will see you
                     </Typography>
                     <Box
@@ -254,7 +277,9 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
                             autoFocus
                         />
                         {apiError && (
-                            <Typography color="error" variant="body2" pb={1}>
+                            <Typography color="error" variant="body2" sx={{
+                                pb: 1
+                            }}>
                                 {apiError}
                             </Typography>
                         )}
@@ -268,9 +293,18 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
                         >
                             {submitting ? <CircularProgress size={24} color="inherit" /> : 'Continue'}
                         </Button>
-                        <Typography variant="body1" color="text.primary" fontWeight={600} mt={4} textAlign="center">
+                        <Typography
+                            variant="body1"
+                            sx={{
+                                color: "text.primary",
+                                fontWeight: 600,
+                                mt: 4,
+                                textAlign: "center"
+                            }}>
                             Already have an account?{' '}
-                            <Link component={NextLink} href="/login" underline="always" color="secondary" fontWeight={700}>
+                            <Link component={NextLink} href="/login" underline="always" color="secondary" sx={{
+                                fontWeight: 700
+                            }}>
                                 Log in
                             </Link>
                         </Typography>

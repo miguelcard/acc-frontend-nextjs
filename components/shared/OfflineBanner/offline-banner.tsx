@@ -37,7 +37,11 @@ export default function OfflineBanner() {
             }}
         >
             <WifiOffIcon sx={{ fontSize: 16 }} />
-            <Typography fontSize="0.8rem" fontWeight={600}>
+            <Typography
+                sx={{
+                    fontSize: "0.8rem",
+                    fontWeight: 600
+                }}>
                 You&apos;re offline
             </Typography>
         </Box>

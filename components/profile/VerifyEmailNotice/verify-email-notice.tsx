@@ -80,11 +80,22 @@ export default function VerifyEmailNotice() {
     }
 
     return (
-        <Box width="100%" px={2} pt={3}>
+        <Box
+            sx={{
+                width: "100%",
+                px: 2,
+                pt: 3
+            }}>
             <Alert
                 severity="info"
                 action={
-                    <Box display="flex" flexDirection="column" gap={0.5} alignItems="flex-end">
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 0.5,
+                            alignItems: "flex-end"
+                        }}>
                         <Button size="small" color="inherit" onClick={handleResend} disabled={sending || cooldown > 0}>
                             {cooldown > 0 ? `Resend (${cooldown}s)` : 'Send email'}
                         </Button>

@@ -19,7 +19,14 @@ export default function SpacesOverview() {
     const { data: spaces, isLoading, isError, refetch } = useUserSpaces();
 
     if (isLoading && !spaces) {
-        return <Box py={6} display="flex" justifyContent="center"><CircularProgress color="secondary" size={60} /></Box>;
+        return (
+            <Box
+                sx={{
+                    py: 6,
+                    display: "flex",
+                    justifyContent: "center"
+                }}><CircularProgress color="secondary" size={60} /></Box>
+        );
     }
 
     if (isError && !spaces) {
@@ -35,7 +42,9 @@ export default function SpacesOverview() {
             {spaces.results.length === 0 ? (
                 <NoExistingSpacesText />
             ) : (
-                <Grid container rowSpacing={4} columnSpacing={{ xs: 2, sm: 2, md: 3, lg: 3 }} py={4} >
+                <Grid container rowSpacing={4} columnSpacing={{ xs: 2, sm: 2, md: 3, lg: 3 }} sx={{
+                    py: 4
+                }} >
                     {spaces.results.map((space: SpaceDetailed) => (
                         <Grid size={{ xs: 12, md: 6, lg: 6 }} key={space.id} >
                             <CustomCard
@@ -59,23 +68,36 @@ export default function SpacesOverview() {
 const NoExistingSpacesText = () => {
     return (
         <Box
-            display='flex'
-            flexDirection='column'
-            justifyContent='center'
-            alignItems='center'
-        >
-            <Typography fontWeight="600" fontSize='1.1em' sx={{ pt: 3, pb: 1 }}>
+            sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center'
+            }}>
+            <Typography
+                sx={{
+                    fontWeight: "600",
+                    fontSize: '1.1em',
+                    pt: 3,
+                    pb: 1
+                }}>
                 Welcome to Habit Habits 👋
             </Typography>
 
-            <Typography textAlign='left' fontWeight="600" fontSize='0.9em' sx={{ py: 3 }}>
+            <Typography
+                sx={{
+                    textAlign: 'left',
+                    fontWeight: "600",
+                    fontSize: '0.9em',
+                    py: 3
+                }}>
                 On this page, you can create a new space 🌎, a dedicated area where you can track your habits and share them with others to progress together. 
                 <br /><br />You can also get invited by someone to a space, by sharing your username with them.{" "}
                 <Link href="/how-to-join-spaces" underline="always" color='secondary' component={NextLink}>
                     {'Learn how to join an existing space.'}
                 </Link>
             </Typography>
-            
+
             <img
                 src={introImage.src ?? introImage}
                 width={180}
@@ -83,7 +105,13 @@ const NoExistingSpacesText = () => {
                 style={{ height: 'auto' }}
             />
 
-            <Typography textAlign='center' fontWeight="600" fontSize='0.9em' sx={{ py: 3 }}>
+            <Typography
+                sx={{
+                    textAlign: 'center',
+                    fontWeight: "600",
+                    fontSize: '0.9em',
+                    py: 3
+                }}>
                 If you want to create your first space click on the button below 👇
             </Typography>
 

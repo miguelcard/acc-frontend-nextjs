@@ -47,7 +47,14 @@ export function SignInForm({ onSignedIn, initialEmail = '', notice }: Props) {
     }
 
     return (
-        <Box component="form" onSubmit={handleSubmit} display="flex" flexDirection="column" gap={2}>
+        <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 2
+            }}>
             {notice && <Alert severity="info">{notice}</Alert>}
             {error && <Alert severity="error">{error}</Alert>}
 

@@ -37,7 +37,14 @@ export default function SpaceMembersClient() {
     const { data: space, isLoading, isError } = useSpace(id);
 
     if ((authLoading || isLoading) && !space) {
-        return <Box py={6} display="flex" justifyContent="center"><CircularProgress color="secondary" size={60} /></Box>;
+        return (
+            <Box
+                sx={{
+                    py: 6,
+                    display: "flex",
+                    justifyContent: "center"
+                }}><CircularProgress color="secondary" size={60} /></Box>
+        );
     }
 
     if ((isError && !space) || !space) {
@@ -60,13 +67,36 @@ export default function SpaceMembersClient() {
             <CssBaseline />
 
             {/* Content wrapper - positioned above blobs */}
-            <Box display="flex" flexDirection="column" width="100%" py={3} gap={2} position="relative" zIndex={1}>
+            <Box
+                sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    width: "100%",
+                    py: 3,
+                    gap: 2,
+                    position: "relative",
+                    zIndex: 1
+                }}>
                 {/* Back button and Space icon */}
-                <Box display="flex" alignItems="center" justifyContent="space-between" position="relative" pt={1}>
-                    <Box width="60px">
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        position: "relative",
+                        pt: 1
+                    }}>
+                    <Box sx={{
+                        width: "60px"
+                    }}>
                         <BackButtonAutoRouted />
                     </Box>
-                    <Box position="absolute" left="50%" sx={{ transform: 'translateX(-50%)' }}>
+                    <Box
+                        sx={{
+                            position: "absolute",
+                            left: "50%",
+                            transform: 'translateX(-50%)'
+                        }}>
                         <Avatar sx={{ width: 66, height: 66, borderRadius: '50%', bgcolor: 'grey.500' }} variant={'rounded'}>
                             <SpaceIconLogic iconAlias={space.icon_alias} size={'2xl'} />
                         </Avatar>
@@ -74,8 +104,17 @@ export default function SpaceMembersClient() {
                 </Box>
 
                 {/* Centered Members title */}
-                <Box display="flex" flexDirection="column" alignItems="center" gap={1} pt={2} >
-                    <Typography variant="h5" fontWeight={600}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: 1,
+                        pt: 2
+                    }}>
+                    <Typography variant="h5" sx={{
+                        fontWeight: 600
+                    }}>
                         Members
                     </Typography>
                 </Box>

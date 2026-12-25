@@ -34,16 +34,33 @@ export function MemberProfileModal({ member, open, onClose }: MemberProfileModal
             // looking like a coloured box floating inside a white dialog.
             slotProps={{ paper: { sx: { bgcolor: (t) => lighten(t.palette.secondary.main, 0.94) } } }}
         >
-            <DialogTitle sx={{ m: 0, pt: 2 }} textAlign="center">
+            <DialogTitle sx={{ m: 0, pt: 2, textAlign: 'center' }}>
                 {member && (
-                    <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            gap: 1
+                        }}>
                         <UserAvatar user={member} circleDiameter={52} />
-                        <Box textAlign="center">
-                            <Typography fontWeight={700} fontSize="1rem" lineHeight={1.2}>
+                        <Box sx={{
+                            textAlign: "center"
+                        }}>
+                            <Typography
+                                sx={{
+                                    fontWeight: 700,
+                                    fontSize: "1rem",
+                                    lineHeight: 1.2
+                                }}>
                                 {member.username}
                             </Typography>
                             {member.name && (
-                                <Typography fontSize="0.82rem" color="text.secondary">
+                                <Typography
+                                    sx={{
+                                        fontSize: "0.82rem",
+                                        color: "text.secondary"
+                                    }}>
                                     {member.name}
                                 </Typography>
                             )}
@@ -73,7 +90,13 @@ export function MemberProfileModal({ member, open, onClose }: MemberProfileModal
                     </Box>
                 )}
                 {isError && (
-                    <Typography color="text.secondary" textAlign="center" fontSize="0.9rem" py={2}>
+                    <Typography
+                        sx={{
+                            color: "text.secondary",
+                            textAlign: "center",
+                            fontSize: "0.9rem",
+                            py: 2
+                        }}>
                         Could not load stats for this member.
                     </Typography>
                 )}

@@ -51,7 +51,9 @@ export function ChangeNameFormikStepper({ user, handleCloseDialog }: Props) {
                         name: string().max(40),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         <Field fullWidth name="name" component={TextFieldFormikMui} label="Your Name" variant="standard" autoFocus />
                     </Box>
                 </FormikStep>

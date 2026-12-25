@@ -4,7 +4,7 @@ import { formatDistanceToNowStrict } from 'date-fns';
 import { Avatar, Box, Dialog, DialogContent, DialogTitle, IconButton, List, ListItem, ListItemAvatar, ListItemText, Typography } from '@mui/material';
 import { grey } from '@mui/material/colors';
 import CloseIcon from '@mui/icons-material/Close';
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import MailOutlineIcon from '@mui/icons-material/MailOutlineOutlined';
 import { CustomSnackbar } from '@/components/shared/Snackbar/snackbar';
 import { WarningConfirmationForm } from '@/components/shared/WarningConfirmationForm/warning-confirmation-form';
 import { usePendingInvites } from '@/lib/hooks/queries';
@@ -34,11 +34,23 @@ export function PendingInvitesList({ spaceId }: { spaceId: number }) {
     return (
         <>
             {invites.length > 0 && (
-                <Box pt={2}>
-                    <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+                <Box sx={{
+                    pt: 2
+                }}>
+                    <Typography
+                        variant="subtitle2"
+                        sx={{
+                            fontWeight: 600,
+                            color: "text.secondary"
+                        }}>
                         Pending invitations ({invites.length})
                     </Typography>
-                    <Typography variant="caption" color="text.secondary" display="block">
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: "text.secondary",
+                            display: "block"
+                        }}>
                         Each one holds a seat until it is accepted or expires.
                     </Typography>
                     <List sx={{ width: '100%', bgcolor: 'transparent' }}>
@@ -69,12 +81,24 @@ export function PendingInvitesList({ spaceId }: { spaceId: number }) {
                                 <ListItemText
                                     sx={{ minWidth: 0 }}
                                     primary={
-                                        <Typography component="span" variant="body1" fontWeight={500} sx={{ overflowWrap: 'anywhere' }}>
+                                        <Typography
+                                            component="span"
+                                            variant="body1"
+                                            sx={{
+                                                fontWeight: 500,
+                                                overflowWrap: 'anywhere'
+                                            }}>
                                             {invite.email}
                                         </Typography>
                                     }
                                     secondary={
-                                        <Typography component="span" variant="body2" color="text.secondary" display="block">
+                                        <Typography
+                                            component="span"
+                                            variant="body2"
+                                            sx={{
+                                                color: "text.secondary",
+                                                display: "block"
+                                            }}>
                                             {[invite.invited_by_username ? `Invited by ${invite.invited_by_username}` : null, expiryLabel(invite.expires_at)]
                                                 .filter(Boolean)
                                                 .join(' · ')}
@@ -88,7 +112,7 @@ export function PendingInvitesList({ spaceId }: { spaceId: number }) {
             )}
 
             <Dialog open={inviteToRevoke !== null} onClose={() => setInviteToRevoke(null)} fullWidth maxWidth="sm">
-                <DialogTitle sx={{ m: 0, pt: 2 }} textAlign="center">
+                <DialogTitle sx={{ m: 0, pt: 2, textAlign: 'center' }}>
                     Cancel Invitation
                 </DialogTitle>
                 <IconButton

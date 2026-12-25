@@ -29,8 +29,11 @@ const NewSpaceButton = () => {
             startIcon={<><AddIcon /><GroupsIcon /></>}
             sx={{ py: 1, mb: 4, borderWidth: '2px', '&:hover': { borderWidth: '2px' } }}
         >
-            <Typography fontWeight={600} fontSize={"1.1em"}
-            >
+            <Typography
+                sx={{
+                    fontWeight: 600,
+                    fontSize: "1.1em"
+                }}>
                 New Space
             </Typography>
         </Button>
@@ -41,21 +44,27 @@ export const CreateSpaceDialogTitle = () => {
     return (
         <>
             <Box
-                display="flex"
-                justifyContent="center"
-                alignItems="center"
-                flexDirection="column"
-            >
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    flexDirection: "column"
+                }}>
                 <img
                     src={planet.src ?? planet}
                     width={120}
                     alt="logo"
                     style={{ height: 'auto' }}
                 />
-                <Typography fontWeight={600} fontSize='1em' pb={2}>
+                <Typography
+                    sx={{
+                        fontWeight: 600,
+                        fontSize: '1em',
+                        pb: 2
+                    }}>
                     Create new Space
                 </Typography>
             </Box>
         </>
-    )
+    );
 }

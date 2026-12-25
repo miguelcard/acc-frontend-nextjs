@@ -51,21 +51,30 @@ export function WarningConfirmationForm({
         >
             <FormikStep>
                 <Box
-                    display="flex"
-                    justifyContent="center"
-                    alignItems="center"
-                    flexDirection="column"
-                    paddingBottom={2}
-                >
+                    sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        flexDirection: "column",
+                        paddingBottom: 2
+                    }}>
                     <Box>
                         <img src={leaveSpaceWarningSvg.src ?? leaveSpaceWarningSvg} width={150} alt="warning" style={{ height: 'auto' }} />
                     </Box>
                     {errorMessage ? (
-                        <Typography width="100%" display="inline-flex" justifyContent="center" color="error.light">
+                        <Typography
+                            sx={{
+                                width: "100%",
+                                display: "inline-flex",
+                                justifyContent: "center",
+                                color: "error.light"
+                            }}>
                             {errorMessage}
                         </Typography>
                     ) : (
-                        <Typography color="error" fontSize="0.9em" align="left">
+                        <Typography color="error" align="left" sx={{
+                            fontSize: "0.9em"
+                        }}>
                             {warningMessage}
                         </Typography>
                     )}

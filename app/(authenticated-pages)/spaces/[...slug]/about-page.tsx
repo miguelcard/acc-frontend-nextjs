@@ -67,7 +67,14 @@ export default function SpaceAboutClient() {
     const isAdmin = useIsSpaceAdmin(id);
 
     if ((authLoading || isLoading) && !space) {
-        return <Box py={6} display="flex" justifyContent="center"><CircularProgress color="secondary" size={60} /></Box>;
+        return (
+            <Box
+                sx={{
+                    py: 6,
+                    display: "flex",
+                    justifyContent: "center"
+                }}><CircularProgress color="secondary" size={60} /></Box>
+        );
     }
 
     if ((isError && !space) || !space) {
@@ -84,16 +91,36 @@ export default function SpaceAboutClient() {
         <Container component="section" maxWidth="md" sx={{ minHeight: '100vh', position: 'relative' }}>
             <CssBaseline />
 
-            <Box display="flex" flexDirection="column" width="100%" py={3} gap={2} position="relative" zIndex={1}>
+            <Box
+                sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    width: "100%",
+                    py: 3,
+                    gap: 2,
+                    position: "relative",
+                    zIndex: 1
+                }}>
                 {/* Back button */}
-                <Box display="flex" alignItems="center" pt={1}>
-                    <Box width="60px">
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        pt: 1
+                    }}>
+                    <Box sx={{
+                        width: "60px"
+                    }}>
                         <BackButtonAutoRouted />
                     </Box>
                 </Box>
 
                 {/* Space avatar: clickable, with the edit pencil badge on its bottom right corner (like the profile avatar) */}
-                <Box display="flex" justifyContent="center">
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "center"
+                    }}>
                     <DialogModal
                         button={
                             <ButtonBase aria-label="Change avatar" sx={{ borderRadius: '50%' }}>
@@ -118,8 +145,21 @@ export default function SpaceAboutClient() {
                 </Box>
 
                 {/* Title */}
-                <Box display="flex" alignItems="center" justifyContent="center" gap={0.5} px={2}>
-                    <Typography variant="h5" fontWeight={600} textAlign="center" sx={{ overflowWrap: 'anywhere' }}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 0.5,
+                        px: 2
+                    }}>
+                    <Typography
+                        variant="h5"
+                        sx={{
+                            fontWeight: 600,
+                            textAlign: "center",
+                            overflowWrap: 'anywhere'
+                        }}>
                         {space.name}
                     </Typography>
                     <EditPencil
@@ -132,8 +172,18 @@ export default function SpaceAboutClient() {
 
                 {/* Description */}
                 <Box>
-                    <Box display="flex" alignItems="center" justifyContent="space-between">
-                        <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+                    <Box
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between"
+                        }}>
+                        <Typography
+                            variant="subtitle2"
+                            sx={{
+                                fontWeight: 600,
+                                color: "text.secondary"
+                            }}>
                             About
                         </Typography>
                         <EditPencil

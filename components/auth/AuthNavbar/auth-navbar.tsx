@@ -52,9 +52,14 @@ export default function AuthNavbar(props: AuthNavBarProps) {
                             sx={{ display: { xs: 'flex', md: 'flex' }, my: 2, gap: '20px' }}
                         >
                             {props.actionMessage ? (
-                                <Typography fontSize={'1em'} color={'secondary'} fontWeight={600} sx={{ my: 2 }}
+                                <Typography
+                                    color={'secondary'}
                                     className={styles['responsive-action-text']}
-                                >
+                                    sx={{
+                                        fontSize: '1em',
+                                        fontWeight: 600,
+                                        my: 2
+                                    }}>
                                     {props.actionMessage}
                                 </Typography>
                             ) : (
@@ -66,7 +71,7 @@ export default function AuthNavbar(props: AuthNavBarProps) {
                                     className={styles['register-header__action-elements__button--primary']}
                                     variant='contained'
                                     color='secondary'
-                                    component={NextLink}
+                                    component={NextLink} nativeButton={false}
                                     href={props.buttonLinkTo}
                                     key={props.buttonKey}
                                 >
@@ -80,5 +85,5 @@ export default function AuthNavbar(props: AuthNavBarProps) {
                 </Container>
             </AppBar>
         </nav>
-    )
+    );
 }

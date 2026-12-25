@@ -47,142 +47,151 @@ export const SmallScreenHabitScoreCard = (props: SmallScreenHabitScoreCardsProps
                     // after a W↔M time_frame change.
                     const { times: viewTimes, time_frame: viewTimeFrame } = configForDate(habit, viewDate ?? new Date());
                     return (
-                    <Box
-                        key={index}
-                        sx={{
-                            position: 'relative',
-                            padding: `clamp(6px, 3vw, 10px)`,
-                            paddingLeft: `calc(clamp(6px, 3vw, 10px) + 6px)`,
-                            width: '100%',
-                            borderRadius: '8px',
-                            overflow: 'hidden',
-                        }}
-                    >
-                        {/* ============================= Left-edge fill bar ========= */}
-                        {(() => {
-                            const ratio = computeHabitProgress(habit, checkedDates, viewDate);
-                            const fillColor = habitProgressGreen(ratio);
-                            return (
-                                <Box sx={{
-                                    position: 'absolute',
-                                    left: 0,
-                                    top: 0,
-                                    width: '4px',
-                                    height: '100%',
-                                    bgcolor: 'rgba(150,150,150,0.15)',
-                                    borderRadius: '8px 0 0 8px',
-                                }}>
+                        <Box
+                            key={index}
+                            sx={{
+                                position: 'relative',
+                                padding: `clamp(6px, 3vw, 10px)`,
+                                paddingLeft: `calc(clamp(6px, 3vw, 10px) + 6px)`,
+                                width: '100%',
+                                borderRadius: '8px',
+                                overflow: 'hidden',
+                            }}
+                        >
+                            {/* ============================= Left-edge fill bar ========= */}
+                            {(() => {
+                                const ratio = computeHabitProgress(habit, checkedDates, viewDate);
+                                const fillColor = habitProgressGreen(ratio);
+                                return (
                                     <Box sx={{
                                         position: 'absolute',
                                         left: 0,
-                                        bottom: 0,
-                                        width: '100%',
-                                        height: `${Math.min(ratio * 100, 100)}%`,
-                                        bgcolor: fillColor,
-                                        borderRadius: ratio >= 1 ? '8px 0 0 8px' : '0 0 0 8px',
-                                        transition: 'height 0.4s ease, background-color 0.4s ease',
-                                    }} />
-                                </Box>
-                            );
-                        })()}
-                        {/* ============================= Habit's Title With Modal to show details ======================== */}
-
-                        <Box component={'div'} className={styles['habit_title_container']}>
-                            <DialogModal
-                                key={habit.id}
-                                button={
-                                    <Box  sx={{ display: 'flex', alignItems: 'center' }} >
-                                        <Typography title={habit.title} fontWeight={700} className={styles['habit_title']} >
-                                            {setMaxStringLength(habit.title, 30)}
-                                        </Typography>
-                                        <Typography
-                                            fontWeight={100} 
-                                            fontSize='0.7em'
-                                            sx={{ marginLeft: '8px' }}
-                                        >
-                                            {`(${viewTimes}x/${timeLetterToWord(viewTimeFrame)})`}
-                                        </Typography>
-                                        {/* ======= Streak badge (from backend) ======= */}
-                                        {habit.streak && habit.streak.count > 0 && (
-                                            <Typography
-                                                fontSize='0.7em'
-                                                sx={{ marginLeft: '6px', whiteSpace: 'nowrap' }}
-                                                title={`${habit.streak.count} ${habit.streak.unit === 'M' ? 'month' : 'week'} streak`}
-                                            >
-                                                {`🔥 ${habit.streak.count}${habit.streak.unit === 'M' ? 'm' : 'w'}`}
-                                            </Typography>
-                                        )}
-                                    </Box>
-                                }
-                                childrenTitle={habit.title}
-                                childrenBody={<HabitsInformationModalBody
-                                    description={habit.description}
-                                    times={viewTimes}
-                                    time_frame={viewTimeFrame}
-                                />}
-                            />
-                            {isCurrentUser(habit) && <HabitOptionsMenu habit={habit} />}
-                        </Box>
-
-                        {/* Checkboxes */}
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                paddingInline: `clamp(5px, 2.5vw, 20px)`,
-                                gap: `clamp(4px, 8vw, 8px)`,
-                                justifyContent: 'space-between',
-                            }}
-                        >
-                            {dates.map((date, i) => {
-                                const checkmark = checkedDates[date.toDateString()] && checkedDates[date.toDateString()][habit.id];
-                                const toggle = () => toggleCheckmark(date, habit, checkmark, setCheckedDates, addCheckmarkMutation.mutateAsync, deleteCheckmarkMutation.mutateAsync);
-                                const isToday: boolean = date.toDateString() === new Date().toDateString();
-                                const isDisabled: boolean = !isWithinLast7Days(date) || !isCurrentUser(habit);
-
-                                return (
-                                    <Box
-                                        sx={{
-                                            display: 'grid',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                        }}
-                                        key={i}
-                                    >
-                                        <Checkbox
-                                            title={`"${habit.title}": ${date.toDateString()}`}
-                                            disabled={isDisabled}
-                                            checked={Boolean(checkmark)}
-                                            onChange={toggle}
-                                            // sets styles also of the checkmark when its disabled
-                                            sx={{
-                                                padding: 0,
-                                                margin: 0,
-                                                color: 'black',
-                                                '&.Mui-disabled': {
-                                                    '&.Mui-checked': { opacity: 0.6 },
-                                                    opacity: 0.6,
-                                                    backgroundColor: 'grey.200',
-                                                },
-                                            }}
-                                            icon={<CheckBoxWithDay date={date} isToday={isToday} isDisabled={isDisabled} />}
-                                            // Checked icon
-                                            checkedIcon={
-                                                <Box display="flex" alignItems="center" >
-                                                    <img
-                                                        src={checkedImage.src ?? checkedImage}
-                                                        width={isToday? 40 : 30}
-                                                        alt="checked"
-                                                        style={{ height: 'auto' }}
-                                                    />
-                                                </Box>
-                                            }
-                                        />
+                                        top: 0,
+                                        width: '4px',
+                                        height: '100%',
+                                        bgcolor: 'rgba(150,150,150,0.15)',
+                                        borderRadius: '8px 0 0 8px',
+                                    }}>
+                                        <Box sx={{
+                                            position: 'absolute',
+                                            left: 0,
+                                            bottom: 0,
+                                            width: '100%',
+                                            height: `${Math.min(ratio * 100, 100)}%`,
+                                            bgcolor: fillColor,
+                                            borderRadius: ratio >= 1 ? '8px 0 0 8px' : '0 0 0 8px',
+                                            transition: 'height 0.4s ease, background-color 0.4s ease',
+                                        }} />
                                     </Box>
                                 );
-                            })}
+                            })()}
+                            {/* ============================= Habit's Title With Modal to show details ======================== */}
+
+                            <Box component={'div'} className={styles['habit_title_container']}>
+                                <DialogModal
+                                    key={habit.id}
+                                    button={
+                                        <Box  sx={{ display: 'flex', alignItems: 'center' }} >
+                                            <Typography title={habit.title} className={styles['habit_title']} sx={{
+                                                fontWeight: 700
+                                            }} >
+                                                {setMaxStringLength(habit.title, 30)}
+                                            </Typography>
+                                            <Typography
+                                                sx={{
+                                                    fontWeight: 100,
+                                                    fontSize: '0.7em',
+                                                    marginLeft: '8px'
+                                                }}>
+                                                {`(${viewTimes}x/${timeLetterToWord(viewTimeFrame)})`}
+                                            </Typography>
+                                            {/* ======= Streak badge (from backend) ======= */}
+                                            {habit.streak && habit.streak.count > 0 && (
+                                                <Typography
+                                                    title={`${habit.streak.count} ${habit.streak.unit === 'M' ? 'month' : 'week'} streak`}
+                                                    sx={{
+                                                        fontSize: '0.7em',
+                                                        marginLeft: '6px',
+                                                        whiteSpace: 'nowrap'
+                                                    }}>
+                                                    {`🔥 ${habit.streak.count}${habit.streak.unit === 'M' ? 'm' : 'w'}`}
+                                                </Typography>
+                                            )}
+                                        </Box>
+                                    }
+                                    childrenTitle={habit.title}
+                                    childrenBody={<HabitsInformationModalBody
+                                        description={habit.description}
+                                        times={viewTimes}
+                                        time_frame={viewTimeFrame}
+                                    />}
+                                />
+                                {isCurrentUser(habit) && <HabitOptionsMenu habit={habit} />}
+                            </Box>
+
+                            {/* Checkboxes */}
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    paddingInline: `clamp(5px, 2.5vw, 20px)`,
+                                    gap: `clamp(4px, 8vw, 8px)`,
+                                    justifyContent: 'space-between',
+                                }}
+                            >
+                                {dates.map((date, i) => {
+                                    const checkmark = checkedDates[date.toDateString()] && checkedDates[date.toDateString()][habit.id];
+                                    const toggle = () => toggleCheckmark(date, habit, checkmark, setCheckedDates, addCheckmarkMutation.mutateAsync, deleteCheckmarkMutation.mutateAsync);
+                                    const isToday: boolean = date.toDateString() === new Date().toDateString();
+                                    const isDisabled: boolean = !isWithinLast7Days(date) || !isCurrentUser(habit);
+
+                                    return (
+                                        <Box
+                                            sx={{
+                                                display: 'grid',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                            }}
+                                            key={i}
+                                        >
+                                            <Checkbox
+                                                title={`"${habit.title}": ${date.toDateString()}`}
+                                                disabled={isDisabled}
+                                                checked={Boolean(checkmark)}
+                                                onChange={toggle}
+                                                // sets styles also of the checkmark when its disabled
+                                                sx={{
+                                                    padding: 0,
+                                                    margin: 0,
+                                                    color: 'black',
+                                                    '&.Mui-disabled': {
+                                                        '&.Mui-checked': { opacity: 0.6 },
+                                                        opacity: 0.6,
+                                                        backgroundColor: 'grey.200',
+                                                    },
+                                                }}
+                                                icon={<CheckBoxWithDay date={date} isToday={isToday} isDisabled={isDisabled} />}
+                                                // Checked icon
+                                                checkedIcon={
+                                                    <Box
+                                                        sx={{
+                                                            display: "flex",
+                                                            alignItems: "center"
+                                                        }}>
+                                                        <img
+                                                            src={checkedImage.src ?? checkedImage}
+                                                            width={isToday? 40 : 30}
+                                                            alt="checked"
+                                                            style={{ height: 'auto' }}
+                                                        />
+                                                    </Box>
+                                                }
+                                            />
+                                        </Box>
+                                    );
+                                })}
+                            </Box>
                         </Box>
-                    </Box>
                     );
                 })}
         </Box>
@@ -196,9 +205,9 @@ const CheckBoxWithDay = ({ date, isToday, isDisabled, sx = [] }: { date: Date; i
 
     return (
         <Box
-            fontSize={`clamp(13px, 4vw, 16px)`}
-            fontWeight={500}
             sx={{
+                fontSize: `clamp(13px, 4vw, 16px)`,
+                fontWeight: 500,
                 border: `solid ${isToday && !isDisabled ? 'none' : grey[400]} 0.1em`,
                 boxShadow: isToday && !isDisabled ? `0 0 0 2px rgba(0, 242, 157, 0.61)` : 'none',
                 borderRadius: '100px',
@@ -207,14 +216,14 @@ const CheckBoxWithDay = ({ date, isToday, isDisabled, sx = [] }: { date: Date; i
                 display: 'grid',
                 alignItems: 'center',
                 justifyContent: 'center',
-                ...(sx || {}),
-            }}
-        >
+                ...(sx || {})
+            }}>
             <Typography
                 color={isToday && !isDisabled ? 'rgba(0, 242, 157, 0.61)' : 'grey.400'}
-                fontWeight="700"
-                fontSize={isToday ? "1.2em" : "1em"}
-            >   
+                sx={{
+                    fontWeight: "700",
+                    fontSize: isToday ? "1.2em" : "1em"
+                }}>   
                 {day}
             </Typography>
         </Box>
@@ -236,10 +245,13 @@ const HabitsInformationModalBody = ({description, times, time_frame}: HabitInfor
         <Box>
             {description ?
                 <Typography className={ubuntu.className} >
-                    <Typography component="span" className={ubuntu.className}
-                        fontWeight="700"
-                        color="#2385e7"
-                    >
+                    <Typography
+                        component="span"
+                        className={ubuntu.className}
+                        sx={{
+                            fontWeight: "700",
+                            color: "#2385e7"
+                        }}>
                         Description:
                     </Typography>
                     {" " + description}
@@ -250,15 +262,18 @@ const HabitsInformationModalBody = ({description, times, time_frame}: HabitInfor
             <Typography className={ubuntu.className}
                 sx={{ py: 2 }}
             >
-                <Typography component="span" className={ubuntu.className}
-                    fontWeight="700"
-                    color="#2385e7"
-                >
+                <Typography
+                    component="span"
+                    className={ubuntu.className}
+                    sx={{
+                        fontWeight: "700",
+                        color: "#2385e7"
+                    }}>
                     Frequency:
                 </Typography>
                 {" " + times}
                 {" times per " + timeLetterToWord(time_frame)}
             </Typography>
         </Box>
-    )
+    );
 }
