@@ -316,11 +316,11 @@ describe('UsernameSetupGate', () => {
         const user = userEvent.setup();
         const input = await renderGateNeedingSetup();
 
+        expect(screen.getByText(/usernames are lowercase/i)).toBeTruthy();
         await user.click(input);
         await user.paste('PASTED_Name');
 
         await waitFor(() => expect(input.value).toBe('pasted_name'));
-        expect(screen.getByText(/usernames are lowercase/i)).toBeTruthy();
     });
 
     it('checks availability and saves the lowercase username, then shows the app', async () => {
@@ -349,6 +349,16 @@ describe('UsernameSetupGate', () => {
         expect(await screen.findByText('Username is already taken')).toBeTruthy();
         expect((screen.getByRole('button', { name: /continue/i }) as HTMLButtonElement).disabled).toBe(true);
         expect(mockPatchUser).not.toHaveBeenCalled();
+    });
+
+    it('shows why a username is taken while typing, before leaving the field', async () => {
+        const user = userEvent.setup();
+        const input = await renderGateNeedingSetup();
+        mockCheckExists.mockResolvedValue({ username_taken: true });
+
+        await user.type(input, 'miggy');
+
+        expect(await screen.findByText('Username is already taken')).toBeTruthy();
     });
 
     it('rejects names starting with fb_ whatever the case typed', async () => {

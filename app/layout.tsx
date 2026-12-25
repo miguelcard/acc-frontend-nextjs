@@ -53,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         <QueryProvider>
                             <Toaster
                                 position="top-center"
+                                containerStyle={{ top: 'calc(var(--safe-area-inset-top) + 16px)' }}
                                 toastOptions={{
                                     style: {
                                         background: 'whiteSmoke',

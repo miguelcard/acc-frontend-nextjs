@@ -19,7 +19,7 @@ export const CustomSnackbar = ({ text, isOpen, handleCloseToast, autoHideDuratio
             autoHideDuration={autoHideDuration}
             onClose={handleCloseToast}
             anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-            sx={{ pt: 2 }}
+            sx={{ pt: 'calc(var(--safe-area-inset-top) + 16px)' }}
         >
             <Alert onClose={handleCloseToast} severity="success" sx={{ width: '100%', py: 3, fontWeight: 600 }}>
                 {text}

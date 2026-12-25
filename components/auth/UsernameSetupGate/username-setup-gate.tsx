@@ -150,6 +150,24 @@ export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
         },
     });
 
+    // Live feedback: show why the username is invalid while typing, not only after blur/submit. The
+    // "too short" message waits for blur so it does not nag during the first characters.
+    const usernameValue = formik.values.username;
+    const usernameError = formik.errors.username;
+    const isCheckingUsername = formik.isValidating && usernameValue.length >= 3;
+    const showUsernameError =
+        Boolean(usernameError) &&
+        !isCheckingUsername &&
+        (Boolean(formik.touched.username) || usernameValue.length >= 3);
+    const usernameAvailable = !usernameError && !isCheckingUsername && !formik.isValidating && usernameValue.length >= 3;
+    const usernameHelperText = showUsernameError
+        ? usernameError
+        : isCheckingUsername
+          ? 'Checking availability…'
+          : usernameAvailable
+            ? 'Username is available'
+            : 'Usernames are lowercase';
+
     // The account could not be loaded: offer to retry instead of letting the user in without a username
     if (loadFailed) {
         return (
@@ -216,9 +234,12 @@ export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
                             value={formik.values.username}
                             onChange={(e) => formik.setFieldValue('username', e.target.value.toLowerCase())}
                             onBlur={formik.handleBlur}
-                            error={formik.touched.username && Boolean(formik.errors.username)}
-                            helperText={(formik.touched.username && formik.errors.username) || 'Usernames are lowercase'}
-                            slotProps={{ htmlInput: { autoCapitalize: 'none', autoCorrect: 'off' } }}
+                            error={showUsernameError}
+                            helperText={usernameHelperText}
+                            slotProps={{
+                                htmlInput: { autoCapitalize: 'none', autoCorrect: 'off' },
+                                formHelperText: usernameAvailable ? { sx: { color: 'success.main' } } : undefined,
+                            }}
                             autoFocus
                         />
                         {apiError && (
