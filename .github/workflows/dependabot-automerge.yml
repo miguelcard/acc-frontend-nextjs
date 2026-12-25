@@ -15,8 +15,9 @@ jobs:
         uses: dependabot/fetch-metadata@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      # Major updates stay manual. Merge happens only after required checks pass.
-      - if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+      # Major updates stay manual, and so do Capacitor updates (native code CI cannot test).
+      # Merge happens only after the required checks pass.
+      - if: steps.metadata.outputs.update-type != 'version-update:semver-major' && steps.metadata.outputs.dependency-group != 'capacitor'
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}

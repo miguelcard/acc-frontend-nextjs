@@ -6,11 +6,28 @@ updates:
       interval: weekly
     open-pull-requests-limit: 10
     groups:
+      # Capacitor packages must always move together, and CI cannot test the native side:
+      # one PR for every Capacitor update, never auto-merged (see dependabot-automerge.yml).
+      capacitor:
+        patterns: ["@capacitor/*"]
+      # MUI major upgrades need @mui/material and @mui/icons-material to move together.
+      mui-major:
+        patterns: ["@mui/*"]
+        update-types: [major]
+      fortawesome-major:
+        patterns: ["@fortawesome/*"]
+        update-types: [major]
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
       # 5.0.0-alpha.1+ ships ESM only and breaks Jest
       - dependency-name: formik-mui
+      # eslint-config-next 16 only supports TypeScript below 6.1
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Must match the Node.js version used to run the app and CI
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
