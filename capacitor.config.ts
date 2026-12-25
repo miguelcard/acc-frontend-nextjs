@@ -27,6 +27,8 @@ const config: CapacitorConfig = {
       // Set to 0 and call SplashScreen.hide() manually for more control.
       launchAutoHide: true,
       launchShowDuration: 2000,
+      // Capacitor 9 changed the Android default from 200 to 0; keep the previous fade-out.
+      launchFadeOutDuration: 200,
       backgroundColor: '#84cec1', // matches your primary color
       showSpinner: false,
       // Android-only: use the full-screen splash layout
@@ -46,6 +48,11 @@ const config: CapacitorConfig = {
       // Other pages are already padded via --safe-area-inset-top.
       style: StatusBarStyle.Light,    // dark/black icons for light backgrounds
       overlaysWebView: true,
+    },
+    SystemBars: {
+      // Capacitor 9 changed the Android default to 'native', which stops injecting the
+      // --safe-area-inset-* CSS variables the layout relies on. Keep the previous behavior.
+      insetsHandling: 'css',
     },
   },
 };
