@@ -6,6 +6,8 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // Dev only: hosts that load the dev server from Capacitor (real device over LAN / Android emulator).
+  allowedDevOrigins: ['192.168.0.128', '10.0.2.2'],
 }
 
 module.exports = nextConfig;

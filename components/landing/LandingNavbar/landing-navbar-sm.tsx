@@ -1,3 +1,5 @@
+'use client';
+
 import Link from '@mui/material/Link';
 import * as React from 'react';
 import NextLink from 'next/link';
