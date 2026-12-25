@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth/auth-context';
 import { USERNAME_REQUIRED_EVENT } from '@/lib/auth/username-required-event';
 import { getUser } from '@/lib/fetch-queries';
@@ -28,6 +28,10 @@ function getLocalStorageKey(uid: string): string {
     return `username_configured_${uid}`;
 }
 
+function isConfiguredLocally(uid: string | undefined): boolean {
+    return !!uid && typeof window !== 'undefined' && localStorage.getItem(getLocalStorageKey(uid)) === 'true';
+}
+
 /** Yup validation schema for the form: the shared username rules, see lib/username-validation. */
 const usernameValidationSchema = Yup.object().shape({
     username: usernameSchema,
@@ -54,8 +58,17 @@ interface UsernameSetupGateProps {
  */
 export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
     const { user } = useAuth();
+    // A different user may have just signed in (e.g. a fresh guest after deleting the account): start over
+    // with a fresh "checking" state, so the app is not rendered yet. Otherwise its parallel first requests
+    // race with the username check while the backend is still creating the new user.
+    return <UsernameSetupGateForUser key={user?.uid ?? 'no-user'}>{children}</UsernameSetupGateForUser>;
+}
+
+function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
+    const { user } = useAuth();
     const uid = user?.uid;
-    const [needsSetup, setNeedsSetup] = useState<boolean | null>(null); // null = checking
+    // null = checking. Already configured on this device (see isConfiguredLocally): no need to check.
+    const [needsSetup, setNeedsSetup] = useState<boolean | null>(() => (isConfiguredLocally(uid) ? false : null));
     const [loadFailed, setLoadFailed] = useState(false);
     const [attempt, setAttempt] = useState(0); // bumped to retry loading the account
     const [submitting, setSubmitting] = useState(false);
@@ -63,22 +76,20 @@ export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
     const patchUserMutation = usePatchUser({ attemptWhenOffline: true });
     const isOnline = useNetworkStatus();
 
+    // Go back to "checking" and load the account again
+    const retryLoading = useCallback(() => {
+        setNeedsSetup(null);
+        setLoadFailed(false);
+        setAttempt((n) => n + 1);
+    }, []);
+
     useEffect(() => {
         if (!uid) return;
 
-        const flagKey = getLocalStorageKey(uid);
-
         // Fast path: already configured
-        if (localStorage.getItem(flagKey) === 'true') {
-            setNeedsSetup(false);
-            return;
-        }
+        if (isConfiguredLocally(uid)) return;
 
-        // A different user may have just signed in (e.g. a fresh guest after deleting the account):
-        // go back to "checking" so the app is not rendered yet. Otherwise its parallel first requests
-        // race with this one while the backend is still creating the new user.
-        setNeedsSetup(null);
-        setLoadFailed(false);
+        const flagKey = getLocalStorageKey(uid);
         let cancelled = false;
 
         // Slow path: check backend
@@ -114,11 +125,11 @@ export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
             if (now - lastRecheck.current < 10_000) return;
             lastRecheck.current = now;
             localStorage.removeItem(getLocalStorageKey(uid));
-            setAttempt((n) => n + 1);
+            retryLoading();
         };
         window.addEventListener(USERNAME_REQUIRED_EVENT, onUsernameRequired);
         return () => window.removeEventListener(USERNAME_REQUIRED_EVENT, onUsernameRequired);
-    }, [uid]);
+    }, [uid, retryLoading]);
 
     const formik = useFormik({
         initialValues: { username: '' },
@@ -176,7 +187,7 @@ export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
                     <Typography variant="body1" color="text.secondary" textAlign="center">
                         We couldn&apos;t load your account. Please check your connection and try again.
                     </Typography>
-                    <Button variant="contained" color="secondary" onClick={() => setAttempt((n) => n + 1)}>
+                    <Button variant="contained" color="secondary" onClick={retryLoading}>
                         Try again
                     </Button>
                 </Box>

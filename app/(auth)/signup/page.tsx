@@ -39,8 +39,11 @@ function SignUpContent() {
 
     const [spaceName, setSpaceName] = useState('');
     const [maskedEmail, setMaskedEmail] = useState('');
-    const [inviteError, setInviteError] = useState('');
-    const [inviteLoading, setInviteLoading] = useState(true);
+    const [fetchedInviteError, setFetchedInviteError] = useState('');
+    const [inviteFetching, setInviteFetching] = useState(true);
+    // Without a token there is nothing to fetch: the error is known straight away
+    const inviteError = token ? fetchedInviteError : 'No invite token found. Signup requires an invitation link.';
+    const inviteLoading = token ? inviteFetching : false;
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -83,19 +86,15 @@ function SignUpContent() {
 
     // Validate the invite token on mount
     useEffect(() => {
-        if (!token) {
-            setInviteError('No invite token found. Signup requires an invitation link.');
-            setInviteLoading(false);
-            return;
-        }
+        if (!token) return;
         getInviteDetails(token).then((data) => {
             if (data.error) {
-                setInviteError(data.error);
+                setFetchedInviteError(data.error);
             } else {
                 setSpaceName(data.space_name ?? '');
                 setMaskedEmail(data.masked_email ?? '');
             }
-            setInviteLoading(false);
+            setInviteFetching(false);
         });
     }, [token]);
 

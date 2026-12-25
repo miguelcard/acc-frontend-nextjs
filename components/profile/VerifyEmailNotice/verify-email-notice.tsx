@@ -31,7 +31,9 @@ export default function VerifyEmailNotice() {
 
     // The user usually verifies in the browser/mail app and then comes back: re-check silently.
     const reloadRef = useRef(reloadUser);
-    reloadRef.current = reloadUser;
+    useEffect(() => {
+        reloadRef.current = reloadUser;
+    });
     useEffect(() => {
         if (!visible) return;
         const onVisible = () => {

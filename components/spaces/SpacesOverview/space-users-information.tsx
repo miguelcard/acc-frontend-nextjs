@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { MemberT } from '@/lib/types-and-constants';
 import { useSpaceMembers } from '@/lib/hooks/queries';
 
@@ -12,13 +13,15 @@ export { ClickableAvatarsGroup } from '@/components/shared/SpaceMembers/clickabl
  */
 export function SpaceDefaultDescription({ spaceId }: {spaceId: number}) {
     const { data: response } = useSpaceMembers(spaceId, 3);
+    // Picked once per mount, so the shown member doesn't change on every re-render
+    const [randomSeed] = useState(() => Math.random());
 
     if (!response || !response.results?.length) {
         return null;
     }
 
     const members: MemberT[] = response.results;
-    const randomIndex = Math.floor(Math.random() * members.length);
+    const randomIndex = Math.floor(randomSeed * members.length);
     const user: MemberT = members[randomIndex];
 
     return (

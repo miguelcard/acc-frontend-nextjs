@@ -7,12 +7,6 @@ export default defineConfig([
     {
         rules: {
             "no-unused-vars": "warn",
-            // TEMPORARY: new in eslint-plugin-react-hooks v7 (Next 16). Kept as warnings so the
-            // framework upgrade stays isolated from code changes. Fix the warnings, then remove these.
-            "react-hooks/set-state-in-effect": "warn",
-            "react-hooks/refs": "warn",
-            "react-hooks/static-components": "warn",
-            "react-hooks/purity": "warn",
         },
     },
     {

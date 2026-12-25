@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Network } from '@capacitor/network';
 
@@ -18,42 +18,42 @@ import { Network } from '@capacitor/network';
  * On the web, falls back to `navigator.onLine` + browser events.
  */
 export function useNetworkStatus(): boolean {
+    const isNative = Capacitor.isNativePlatform();
+
     // Start optimistic — assume online until we hear otherwise.
     // This prevents a flash of the offline banner on app boot.
-    const [isOnline, setIsOnline] = useState(true);
+    const [nativeOnline, setNativeOnline] = useState(true);
+
+    // ---- Web fallback: browser events (the server snapshot is also optimistic) ----
+    const webOnline = useSyncExternalStore(subscribeToBrowserStatus, () => navigator.onLine, () => true);
 
     useEffect(() => {
-        if (Capacitor.isNativePlatform()) {
-            // ---- Native: use @capacitor/network ----
-            // Get the current status immediately
-            Network.getStatus().then((status) => {
-                setIsOnline(status.connected);
-            });
+        if (!isNative) return;
 
-            // Listen for changes
-            const listener = Network.addListener('networkStatusChange', (status) => {
-                setIsOnline(status.connected);
-            });
+        // ---- Native: use @capacitor/network ----
+        // Get the current status immediately
+        Network.getStatus().then((status) => {
+            setNativeOnline(status.connected);
+        });
 
-            return () => {
-                listener.then((handle) => handle.remove());
-            };
-        } else {
-            // ---- Web fallback: browser events ----
-            setIsOnline(navigator.onLine);
+        // Listen for changes
+        const listener = Network.addListener('networkStatusChange', (status) => {
+            setNativeOnline(status.connected);
+        });
 
-            const goOnline = () => setIsOnline(true);
-            const goOffline = () => setIsOnline(false);
+        return () => {
+            listener.then((handle) => handle.remove());
+        };
+    }, [isNative]);
 
-            window.addEventListener('online', goOnline);
-            window.addEventListener('offline', goOffline);
+    return isNative ? nativeOnline : webOnline;
+}
 
-            return () => {
-                window.removeEventListener('online', goOnline);
-                window.removeEventListener('offline', goOffline);
-            };
-        }
-    }, []);
-
-    return isOnline;
+function subscribeToBrowserStatus(onChange: () => void): () => void {
+    window.addEventListener('online', onChange);
+    window.addEventListener('offline', onChange);
+    return () => {
+        window.removeEventListener('online', onChange);
+        window.removeEventListener('offline', onChange);
+    };
 }

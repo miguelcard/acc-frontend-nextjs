@@ -51,18 +51,6 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
         }),
     };
 
-    const BottomActionButton = ({ text, icon, ...rest }: { text: string; icon: React.ReactNode; [key: string]: any }) => (
-        <Button variant="contained" sx={buttonStyles} endIcon={icon} {...rest}>
-            {text}
-        </Button>
-    );
-
-    const BottomActionButtonSmall = ({ icon, ...rest }: { icon: React.ReactNode; [key: string]: any }) => (
-        <IconButton color="secondary" aria-label="add habit" size='small' {...rest}>
-            <AddCircleRoundedIcon sx={{fontSize: '2.3em'}}/>
-        </IconButton>
-    );
-
     return (
         // Portaled onto document.body: while pulling to refresh, the PullToRefresh wrapper
         // gets a CSS transform, which would make this fixed box position relative to the
@@ -83,7 +71,7 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
             >
                 {isFirstSpaceHabit && (
                     <DialogModal
-                        button={<BottomActionButton text={'Invite Members'} icon={<AddCircleRoundedIcon />} />}
+                        button={<BottomActionButton text={'Invite Members'} icon={<AddCircleRoundedIcon />} sx={buttonStyles} />}
                         childrenTitle={'Invite Members'}
                         childrenBody={<InviteMembers spaceId={spaceId} />}
                         keyboardLift={1}
@@ -92,7 +80,7 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
                 <CreateHabitDialogModal
                     button={
                         isFirstSpaceHabit ? (
-                            <BottomActionButton text={'Add your first habit'} icon={<AddCircleRoundedIcon />} />
+                            <BottomActionButton text={'Add your first habit'} icon={<AddCircleRoundedIcon />} sx={buttonStyles} />
                         ) : (
                             <BottomActionButtonSmall icon={<AddRoundedIcon />} />
                         )
@@ -103,6 +91,20 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
         </Portal>
     );
 }
+
+// Defined at module level (not inside CreateHabitAndInviteMembersModals) so they keep a stable identity
+// between renders instead of being remounted every time.
+const BottomActionButton = ({ text, icon, ...rest }: { text: string; icon: React.ReactNode; [key: string]: any }) => (
+    <Button variant="contained" endIcon={icon} {...rest}>
+        {text}
+    </Button>
+);
+
+const BottomActionButtonSmall = ({ icon, ...rest }: { icon: React.ReactNode; [key: string]: any }) => (
+    <IconButton color="secondary" aria-label="add habit" size='small' {...rest}>
+        <AddCircleRoundedIcon sx={{fontSize: '2.3em'}}/>
+    </IconButton>
+);
 
 
 export const CreateHabitDialogTitle = () => (
