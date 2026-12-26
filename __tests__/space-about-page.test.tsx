@@ -76,6 +76,24 @@ describe('SpaceAboutClient', () => {
         expect(await screen.findByText('edit description form')).toBeTruthy();
     });
 
+    it('opens the rename form when the space title text is clicked', async () => {
+        mockUseIsSpaceAdmin.mockReturnValue(false);
+        render(<SpaceAboutClient />);
+        const user = userEvent.setup();
+
+        await user.click(screen.getByText('Gym Buddies'));
+        expect(await screen.findByText('edit title form')).toBeTruthy();
+    });
+
+    it('opens the description edit form when the about text is clicked', async () => {
+        mockUseIsSpaceAdmin.mockReturnValue(false);
+        render(<SpaceAboutClient />);
+        const user = userEvent.setup();
+
+        await user.click(screen.getByText('We lift together'));
+        expect(await screen.findByText('edit description form')).toBeTruthy();
+    });
+
     it('opens the invite form only after clicking the plus button', async () => {
         mockUseIsSpaceAdmin.mockReturnValue(false);
         render(<SpaceAboutClient />);

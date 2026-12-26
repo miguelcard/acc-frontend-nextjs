@@ -13,6 +13,14 @@ import QueryError from '@/components/shared/QueryError/query-error';
 
 
 /**
+ * A single space fills the row; multiple spaces sit side by side from md up.
+ */
+export function getSpaceCardGridSize(spaceCount: number) {
+    const isSingleSpace = spaceCount === 1;
+    return { xs: 12, md: isSingleSpace ? 12 : 6, lg: isSingleSpace ? 12 : 6 };
+}
+
+/**
  * Overview of all the spaces where the user belongs
  */
 export default function SpacesOverview() {
@@ -43,10 +51,11 @@ export default function SpacesOverview() {
                 <NoExistingSpacesText />
             ) : (
                 <Grid container rowSpacing={4} columnSpacing={{ xs: 2, sm: 2, md: 3, lg: 3 }} sx={{
-                    py: 4
+                    py: 4,
+                    width: '100%'
                 }} >
                     {spaces.results.map((space: SpaceDetailed) => (
-                        <Grid size={{ xs: 12, md: 6, lg: 6 }} key={space.id} >
+                        <Grid size={getSpaceCardGridSize(spaces.results.length)} key={space.id} >
                             <CustomCard
                                 space={space}
                                 defaultDescription={<SpaceDefaultDescription spaceId={space.id} />}
