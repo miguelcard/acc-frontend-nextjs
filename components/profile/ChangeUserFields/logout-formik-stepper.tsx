@@ -60,8 +60,9 @@ export function LogoutFormikStepper() {
                                 {errorMessage}
                             </Typography>
                         ) :
-                            <Typography color={'black'} align='left' sx={{
-                                fontSize: '0.9em'
+                            <Typography align='left' sx={{
+                                fontSize: '0.9em',
+                                color: 'black'
                             }} >
                                 Are you sure you want to log out? You can sign back in with your email and password.
                             </Typography>}

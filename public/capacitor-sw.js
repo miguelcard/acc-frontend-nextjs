@@ -28,6 +28,10 @@ const ROUTE_FALLBACKS = [
     { match: /^\/spaces\/(\d+)\/members\.txt$/, fallback: '/spaces/_/members.txt' },
     // /spaces/{id}/members (HTML) → /spaces/_/members.html
     { match: /^\/spaces\/(\d+)\/members$/, fallback: '/spaces/_/members.html' },
+    // /spaces/{id}/about.txt (RSC payload) → /spaces/_/about.txt
+    { match: /^\/spaces\/(\d+)\/about\.txt$/, fallback: '/spaces/_/about.txt' },
+    // /spaces/{id}/about (HTML) → /spaces/_/about.html
+    { match: /^\/spaces\/(\d+)\/about$/, fallback: '/spaces/_/about.html' },
     // /spaces/{id} (HTML) → /spaces/_.html
     { match: /^\/spaces\/(\d+)$/, fallback: '/spaces/_.html' },
 ];

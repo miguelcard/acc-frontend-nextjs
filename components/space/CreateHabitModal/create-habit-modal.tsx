@@ -6,9 +6,10 @@ import createHabitImage from '@/public/images/spaces/create-habit-hand.svg';
 import CreateHabitForm from './create-habit-form';
 import { Button, IconButton } from '@mui/material';
 import Portal from '@mui/material/Portal';
-import { InviteMembers } from '../MoreOptionsMenu/invite-members';
+import { InviteMembers, INVITE_TOAST_DURATION_MS } from '../MoreOptionsMenu/invite-members';
 import AddRoundedIcon  from '@mui/icons-material/AddRounded';
-import { JSXElementConstructor, ReactElement } from 'react';
+import { JSXElementConstructor, ReactElement, useState } from 'react';
+import { CustomSnackbar } from '@/components/shared/Snackbar/snackbar';
 
 type Props = 
 { 
@@ -23,6 +24,21 @@ type Props =
 export default function CreateHabitAndInviteMembersModals(props: Props) {
     
     const {spaceId, isFirstSpaceHabit} = props;
+
+    const [openToast, setOpenToast] = useState<boolean>(false);
+    const [toastText, setToastText] = useState<string>('');
+
+    const handleToastClose = (event?: React.SyntheticEvent | Event, reason?: string) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setOpenToast(false);
+    };
+
+    const handleToastOpen = (message?: string) => {
+        setToastText(message ?? 'Invitation email sent!');
+        setOpenToast(true);
+    };
 
     const buttonStyles = {
         backdropFilter: 'blur(7px)',
@@ -73,7 +89,7 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
                     <DialogModal
                         button={<BottomActionButton text={'Invite Members'} icon={<AddCircleRoundedIcon />} sx={buttonStyles} />}
                         childrenTitle={'Invite Members'}
-                        childrenBody={<InviteMembers spaceId={spaceId} />}
+                        childrenBody={<InviteMembers spaceId={spaceId} handleToastOpen={handleToastOpen} />}
                         keyboardLift={1}
                     />
                 )}
@@ -86,6 +102,12 @@ export default function CreateHabitAndInviteMembersModals(props: Props) {
                         )
                     }
                     spaceId={spaceId}
+                />
+                <CustomSnackbar
+                    isOpen={openToast}
+                    text={toastText}
+                    handleCloseToast={handleToastClose}
+                    autoHideDuration={INVITE_TOAST_DURATION_MS}
                 />
             </Box>
         </Portal>

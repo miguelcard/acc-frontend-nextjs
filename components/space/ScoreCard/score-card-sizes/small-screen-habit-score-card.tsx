@@ -199,7 +199,7 @@ export const SmallScreenHabitScoreCard = (props: SmallScreenHabitScoreCardsProps
 };
 
 // Gets each checkbox design with the initials of the day of the week plus the color
-const CheckBoxWithDay = ({ date, isToday, isDisabled, sx = [] }: { date: Date; isToday: boolean; isDisabled: boolean, sx?: any }) => {
+export const CheckBoxWithDay = ({ date, isToday, isDisabled, sx = [] }: { date: Date; isToday: boolean; isDisabled: boolean, sx?: any }) => {
     const days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
     const day = days[date.getDay()];
 
@@ -219,10 +219,10 @@ const CheckBoxWithDay = ({ date, isToday, isDisabled, sx = [] }: { date: Date; i
                 ...(sx || {})
             }}>
             <Typography
-                color={isToday && !isDisabled ? 'rgba(0, 242, 157, 0.61)' : 'grey.400'}
                 sx={{
                     fontWeight: "700",
-                    fontSize: isToday ? "1.2em" : "1em"
+                    fontSize: isToday ? "1.2em" : "1em",
+                    color: isToday && !isDisabled ? 'rgba(0, 242, 157, 0.61)' : 'grey.400'
                 }}>   
                 {day}
             </Typography>

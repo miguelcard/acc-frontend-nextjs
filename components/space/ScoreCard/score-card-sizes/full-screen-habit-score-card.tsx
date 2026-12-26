@@ -57,21 +57,21 @@ export const FullScreenHabitScoreCard = ({ dates, ownerHabits, checkedDates, use
                             return (
                                 <StyledTableCell key={index} align="right">
                                     <Typography
-                                        color={isToday ? 'secondary' : '#fff'}
                                         sx={{
                                             fontSize: 20,
                                             fontWeight: 700,
                                             textTransform: 'capitalize',
                                             width: '100%',
-                                            letterSpacing: -0.4
+                                            letterSpacing: -0.4,
+                                            color: isToday ? 'secondary.main' : '#fff'
                                         }}>
                                         {splited[0]}
                                     </Typography>
                                     <Typography
-                                        color={isToday ? '#655dff' : '#fff'}
                                         sx={{
                                             fontSize: 10,
-                                            whiteSpace: 'nowrap'
+                                            whiteSpace: 'nowrap',
+                                            color: isToday ? '#655dff' : '#fff'
                                         }}>
                                         {splited[1]} {splited[2]}
                                     </Typography>

@@ -195,8 +195,12 @@ export default function SpaceAboutClient() {
                     </Box>
                     <Typography
                         variant="body1"
-                        color={hasDescription ? 'text.primary' : 'text.secondary'}
-                        sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', pt: 0.5 }}
+                        sx={{
+                            whiteSpace: 'pre-wrap',
+                            overflowWrap: 'anywhere',
+                            pt: 0.5,
+                            color: hasDescription ? 'text.primary' : 'text.secondary'
+                        }}
                     >
                         {hasDescription ? space.description : 'No description yet.'}
                     </Typography>

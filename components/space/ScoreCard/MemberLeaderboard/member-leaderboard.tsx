@@ -171,13 +171,13 @@ export function MemberLeaderboard({ members, spaceHabits, checkedDates, currentU
 
                                 {/* Username */}
                                 <Typography
-                                    color={isCurrentUser ? 'secondary.main' : 'text.primary'}
                                     noWrap
                                     sx={{
                                         fontSize: '0.82em',
                                         fontWeight: isCurrentUser ? 700 : 400,
                                         flex: 1,
-                                        minWidth: 0
+                                        minWidth: 0,
+                                        color: isCurrentUser ? 'secondary.main' : 'text.primary'
                                     }}>
                                     {member.username}{isCurrentUser ? ' (you)' : ''}
                                 </Typography>
