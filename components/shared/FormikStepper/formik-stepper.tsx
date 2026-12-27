@@ -97,10 +97,11 @@ export function FormikStepper({ children, step, setStep, submitButtonText, butto
                     {/* Stepper Dots to navigate to different pages of the form */}
                     {childrenArray.length > 1 &&
                         <Box
-                            display="flex"
-                            justifyContent="center"
-                            alignItems="center"
-                        >
+                            sx={{
+                                display: "flex",
+                                justifyContent: "center",
+                                alignItems: "center"
+                            }}>
                             {childrenArray.map((child, index) => (
                                 <IconButton
                                     disabled={isSubmitting}

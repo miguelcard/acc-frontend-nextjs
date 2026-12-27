@@ -23,7 +23,11 @@ export default function ChangeUserAvatarModal({user} : ChangeUserAvatarModalProp
             <DialogModal
                 button={<CLickableAvatar user={user} />}
                 childrenTitle={
-                    <Typography fontWeight={600} fontSize='1em'>
+                    <Typography
+                        sx={{
+                            fontWeight: 600,
+                            fontSize: '1em'
+                        }}>
                         Change your Avatar
                     </Typography>}
                 childrenBody={
@@ -32,7 +36,7 @@ export default function ChangeUserAvatarModal({user} : ChangeUserAvatarModalProp
                 keyboardLift={0.85}
             />
         </>
-    )
+    );
 }
 
 /**

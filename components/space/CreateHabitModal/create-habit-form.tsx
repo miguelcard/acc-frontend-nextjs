@@ -59,7 +59,9 @@ export default function CreateHabitForm({ step, setStep, spaceId, handleCloseDia
                         title: string().max(35).required('Habit title is required'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         <Field fullWidth name="title" label="Title" variant="standard" component={TextFieldFormikMui} autoComplete="off" autoFocus />
                     </Box>
                 </FormikStep>
@@ -69,7 +71,9 @@ export default function CreateHabitForm({ step, setStep, spaceId, handleCloseDia
                         time_frame: string().required('Time Frame is required'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         <Field
                             fullWidth
                             select
@@ -100,7 +104,9 @@ export default function CreateHabitForm({ step, setStep, spaceId, handleCloseDia
                             .required('Times is required'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         <Field
                             fullWidth
                             name="times"
@@ -120,7 +126,9 @@ export default function CreateHabitForm({ step, setStep, spaceId, handleCloseDia
                         description: string().max(220, 'A maximum of 220 characters is allowed'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         {/* for this field the normal MUI TextField is used in order to allow validation on change, which was not supported out of the box from the formik-mui library */}
                         <Field name="description">
                             {({ field, form, meta }: any) => (
@@ -149,7 +157,14 @@ export default function CreateHabitForm({ step, setStep, spaceId, handleCloseDia
                 </FormikStep>
             </FormikStepper>
             {errorMessage &&
-                <Typography width="100%" display="inline-flex" justifyContent="center" color="error.light" whiteSpace='pre-line' >
+                <Typography
+                    sx={{
+                        width: "100%",
+                        display: "inline-flex",
+                        justifyContent: "center",
+                        color: "error.light",
+                        whiteSpace: 'pre-line'
+                    }}>
                     {errorMessage}
                 </Typography>
             }

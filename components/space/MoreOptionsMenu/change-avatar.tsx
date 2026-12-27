@@ -51,7 +51,13 @@ export function ChangeAvatar({ space, handleCloseDialog }: ChangeAvatarProps) {
                 <FormikStep>
                     <EmojiSelector />
                     {errorMessage &&
-                        <Typography width="100%" display="inline-flex" justifyContent="center" color="error.light">
+                        <Typography
+                            sx={{
+                                width: "100%",
+                                display: "inline-flex",
+                                justifyContent: "center",
+                                color: "error.light"
+                            }}>
                             {errorMessage}
                         </Typography>
                     }

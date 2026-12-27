@@ -31,20 +31,19 @@ export default function UserFieldButton({icon, text, isEnabled = true, valueToSh
                 {isEnabled && <KeyboardArrowRightIcon />}
                 {valueToShow && (
                     <Typography
-                        fontSize={"0.7em"}
                         sx={{
+                            fontSize: "0.7em",
                             ml: 1,
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
                             minWidth: 0,
-                            textAlign: 'right',
-                        }}
-                    >
+                            textAlign: 'right'
+                        }}>
                         {valueToShow}
                     </Typography>
                 )}
             </ListItemButton>
         </ListItem>
-    )
+    );
 }

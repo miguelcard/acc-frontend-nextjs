@@ -1,5 +1,8 @@
 package com.avidhabits.app;
 
+import android.Manifest;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -8,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.activity.EdgeToEdge;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -18,10 +22,13 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
+    private static final int LOCAL_NETWORK_PERMISSION_REQUEST = 1001;
+
     private View navigationBarScrim;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        requestLocalNetworkPermissionIfNeeded();
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
@@ -55,6 +62,34 @@ public class MainActivity extends BridgeActivity {
             }
             return ViewCompat.onApplyWindowInsets(view, insets);
         });
+    }
+
+    /**
+     * Android 17 (API 37) blocks WebView traffic to LAN addresses unless the app holds
+     * ACCESS_LOCAL_NETWORK (declared in the debug manifest). Only debug builds talk to the local
+     * dev backend, so release builds never ask for this "Nearby devices" permission.
+     */
+    private void requestLocalNetworkPermissionIfNeeded() {
+        boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (!debuggable || Build.VERSION.SDK_INT < 37) return;
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_LOCAL_NETWORK)
+                == PackageManager.PERMISSION_GRANTED) return;
+        ActivityCompat.requestPermissions(
+            this,
+            new String[]{Manifest.permission.ACCESS_LOCAL_NETWORK},
+            LOCAL_NETWORK_PERMISSION_REQUEST
+        );
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != LOCAL_NETWORK_PERMISSION_REQUEST) return;
+        // The first page load failed while the dialog was open: reload once access is granted.
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                && getBridge() != null) {
+            getBridge().getWebView().reload();
+        }
     }
 
     @Override

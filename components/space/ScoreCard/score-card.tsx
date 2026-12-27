@@ -28,15 +28,18 @@ export function ScoreCard({ currentUser, spaceHabits, members, spaceId }: ScoreC
         useHabitScorecard(spaceHabits);
         
     // ============================= Collapse state (specific to this view)
-    const [collapsedOwners, setCollapsedOwners] = useState<number[]>([]);
+    // Members without habits start collapsed so empty scorecards don't take up the screen.
+    // Once the user toggles a member's chevron, that explicit choice wins.
+    const [collapseOverrides, setCollapseOverrides] = useState<Record<number, boolean>>({});
     const [selectedMember, setSelectedMember] = useState<MemberT | null>(null);
 
+    const isMemberCollapsed = (memberId: number) => {
+        if (memberId in collapseOverrides) return collapseOverrides[memberId];
+        return !spaceHabits?.some((habit) => habit.owner === memberId);
+    };
+
     const handleCollapseMemberScoreCard = (memberId: number) => {
-        if (collapsedOwners.includes(memberId)) {
-            setCollapsedOwners((prev) => [...prev.filter((id) => id !== memberId)]);
-        } else {
-            setCollapsedOwners([...collapsedOwners, memberId]);
-        }
+        setCollapseOverrides((prev) => ({ ...prev, [memberId]: !isMemberCollapsed(memberId) }));
     };
 
     // ================= Getting members and shifting order for current user
@@ -65,8 +68,12 @@ export function ScoreCard({ currentUser, spaceHabits, members, spaceId }: ScoreC
     };
 
     return (
-        <Box mb={9}>
-            <Box mt={2}>
+        <Box sx={{
+            mb: 9
+        }}>
+            <Box sx={{
+                mt: 2
+            }}>
                 <MemberLeaderboard
                     members={members}
                     spaceHabits={spaceHabits}
@@ -121,7 +128,7 @@ export function ScoreCard({ currentUser, spaceHabits, members, spaceId }: ScoreC
                             >
                                 <ChevronLeftIcon
                                     sx={{
-                                        rotate: collapsedOwners.includes(member.id) ? '-90deg' : '90deg',
+                                        rotate: isMemberCollapsed(member.id) ? '-90deg' : '90deg',
                                         transition: 'all 0.2s ease-in-out',
                                         scale: '1.1',
                                         // color: member.id === currentUser.id ? 'secondary.main' : 'grey.600'
@@ -130,7 +137,10 @@ export function ScoreCard({ currentUser, spaceHabits, members, spaceId }: ScoreC
                             </ButtonBase>
                         </Box>
                         {/* ============== Habits and checkmaks =========== */}
-                        <ContentCard hidden={collapsedOwners.includes(member.id)} sx={{mb: 3}} >
+                        <ContentCard
+                            hidden={isMemberCollapsed(member.id)}
+                            sx={ownerHabits.length > 0 ? { mb: 3 } : { mb: 3, width: 'auto', maxWidth: 220, mx: 'auto' }}
+                        >
                             {ownerHabits.length > 0 ? (
                                 <>
                                     {/* disabled for now KISS, priority would be mobile view for now */}
@@ -151,12 +161,16 @@ export function ScoreCard({ currentUser, spaceHabits, members, spaceId }: ScoreC
                                     />
                                 </>
                             ) : (
-                                <Box sx={{ padding: '10px', textAlign: 'center' }}> No habits created yet</Box>
+                                <Box sx={{ px: 1.5, py: 0.75, textAlign: 'center' }}>
+                                    <Typography variant="body2" color="text.secondary">
+                                        No habits created yet
+                                    </Typography>
+                                </Box>
                             )}
                         </ContentCard>
                         
                         {/* Divider below the scorecard */}
-                        {collapsedOwners.includes(member.id) && (
+                        {isMemberCollapsed(member.id) && (
                             <Divider sx={{ my: 1, mx: 2 }} />
                         )}
                     </Box>

@@ -92,7 +92,7 @@ export const BottomNavigationLayout = ({ children }: { children: React.ReactNode
                     <BottomNavigationAction
                         label={<NavigationText text='Spaces'/>}
                         icon={<FontAwesomeIcon icon={faRocket} />}
-                        component={NextLink}
+                        component={NextLink} nativeButton={false}
                         href={'/spaces'}
                         key={'spaces'}
                     
@@ -100,7 +100,7 @@ export const BottomNavigationLayout = ({ children }: { children: React.ReactNode
                     <BottomNavigationAction
                         label={<NavigationText text='All my Habits'/>}
                         icon={<FontAwesomeIcon icon={faCheckDouble} />}
-                        component={NextLink}
+                        component={NextLink} nativeButton={false}
                         href={'/all-habits'}
                         key={'favorite'}
                     />
@@ -121,7 +121,7 @@ export const BottomNavigationLayout = ({ children }: { children: React.ReactNode
                     <BottomNavigationAction
                         label={<NavigationText text='Profile'/>}
                         icon={<FontAwesomeIcon icon={faUserAstronaut} />}
-                        component={NextLink}
+                        component={NextLink} nativeButton={false}
                         href={'/profile'}
                         key={'profile'}
                     />
@@ -135,9 +135,11 @@ export const BottomNavigationLayout = ({ children }: { children: React.ReactNode
 const NavigationText = ({ text }: { text: string }) => {
     return (
         <Typography
-            fontSize={'0.9em'}
+            sx={{
+                fontSize: '0.9em'
+            }}
         >
             {text}
         </Typography>
-    )
+    );
 }

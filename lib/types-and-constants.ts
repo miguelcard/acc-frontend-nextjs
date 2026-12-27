@@ -1,5 +1,6 @@
 // generic message to throw to the client
 export const GENERIC_ERROR_MESSAGE = 'An unknown error occurred, please refresh the page or try again later.';
+export const ALREADY_SPACE_MEMBER_MESSAGE = 'User is already a member of this space.';
 
 /**
  * Generic paginated response, takes any type

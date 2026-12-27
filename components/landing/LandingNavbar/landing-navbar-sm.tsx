@@ -44,7 +44,7 @@ export function LandingNavbarSm({ handleDrawerToggle, actionButtons }: LandingNa
                     variant='contained'
                     color='secondary'
                     className={styles['landing-header__action-buttons__item']}
-                    component={NextLink}
+                    component={NextLink} nativeButton={false}
                     href={actionButtons.signup.linkTo}
                     key={actionButtons.signup.key}
                     sx={{ display: { xs: 'none', sm: 'block' }, mr: 3, }}

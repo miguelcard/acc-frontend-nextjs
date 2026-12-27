@@ -115,7 +115,7 @@ const LandingNavbar: React.FC = () => {
                                 <Button
                                     variant='text'
                                     className={styles['landing-header__menu__item']}
-                                    component={NextLink}
+                                    component={NextLink} nativeButton={false}
                                     href={page.linkTo}
                                     key={key}
                                     sx={{ my: 2, color: 'white' }}
@@ -131,7 +131,7 @@ const LandingNavbar: React.FC = () => {
                                     variant={button.variant}
                                     color={button.color}
                                     className={button.className}
-                                    component={NextLink}
+                                    component={NextLink} nativeButton={false}
                                     href={button.linkTo}
                                     key={key}
                                 >
@@ -159,7 +159,7 @@ const LandingNavbar: React.FC = () => {
                         <Button
                             variant={button.variant}
                             color={button.color}
-                            component={NextLink}
+                            component={NextLink} nativeButton={false}
                             href={button.linkTo}
                             key={key}
                             sx={{ display: 'block', my: 1.5 }}

@@ -23,11 +23,12 @@ import { unregisterPush } from '@/lib/push-notifications';
 function AuthLoadingScreen() {
     return (
         <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            height="100vh"
-        >
+            sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                height: "100vh"
+            }}>
             <CircularProgress color="secondary" size={80} />
         </Box>
     );

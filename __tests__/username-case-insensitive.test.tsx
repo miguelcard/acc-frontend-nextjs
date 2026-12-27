@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { InviteMembers } from '@/components/space/MoreOptionsMenu/invite-members';
 import { UsernameSetupGate } from '@/components/auth/UsernameSetupGate/username-setup-gate';
@@ -30,6 +30,12 @@ jest.mock('@/lib/hooks/mutations', () => ({
     },
 }));
 
+const mockUseSpaceMembers = jest.fn();
+jest.mock('@/lib/hooks/queries', () => ({
+    SPACE_MEMBERS_LIST_LIMIT: 20,
+    useSpaceMembers: (...args: unknown[]) => mockUseSpaceMembers(...args),
+}));
+
 let mockIsOnline = true;
 jest.mock('@/lib/hooks/useNetworkStatus', () => ({ useNetworkStatus: () => mockIsOnline }));
 
@@ -45,6 +51,7 @@ beforeEach(() => {
     jest.clearAllMocks();
     localStorage.clear();
     mockIsOnline = true;
+    mockUseSpaceMembers.mockReturnValue({ data: { count: 0, results: [] } });
 });
 
 // â”€â”€â”€ Invite members box â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -165,6 +172,51 @@ describe('InviteMembers', () => {
 
         expect(await screen.findByText(/No user found/)).toBeTruthy();
         expect(mockCreateSpaceRole.mock.calls[0][0].formData.username_email).toBe('Nobody');
+    });
+
+    it('does not suggest users who are already members of the space, including the current user', async () => {
+        mockUseSpaceMembers.mockReturnValue({
+            data: {
+                count: 2,
+                results: [
+                    { id: 1, username: 'miggy', email: 'miggy@test.com' },
+                    { id: 2, username: 'admin1', email: 'admin1@test.com' },
+                ],
+            },
+        });
+        mockSuggestions.mockResolvedValue({
+            results: [
+                { id: 1, username: 'miggy' },
+                { id: 2, username: 'admin1' },
+                { id: 3, username: 'miggy2' },
+            ],
+        });
+        const user = userEvent.setup();
+        render(<InviteMembers spaceId={1} />);
+
+        await user.type(screen.getByRole('combobox'), 'MIG');
+
+        expect(await screen.findByText('miggy2')).toBeTruthy();
+        expect(screen.queryByText('miggy')).toBeNull();
+        expect(screen.queryByText('admin1')).toBeNull();
+    });
+
+    it('rejects an existing member typed manually without calling the backend', async () => {
+        mockUseSpaceMembers.mockReturnValue({
+            data: {
+                count: 1,
+                results: [{ id: 1, username: 'miggy', email: 'miggy@test.com' }],
+            },
+        });
+        mockSuggestions.mockResolvedValue({ results: [] });
+        const user = userEvent.setup();
+        render(<InviteMembers spaceId={7} />);
+
+        await user.type(screen.getByRole('combobox'), 'miggy');
+        await user.click(screen.getByRole('button', { name: /invite/i }));
+
+        expect(await screen.findByText('User is already a member of this space.')).toBeTruthy();
+        expect(mockCreateSpaceRole).not.toHaveBeenCalled();
     });
 });
 
@@ -359,6 +411,25 @@ describe('UsernameSetupGate', () => {
         await user.type(input, 'miggy');
 
         expect(await screen.findByText('Username is already taken')).toBeTruthy();
+    });
+
+    it('waits for a pause in typing before checking availability, and checks only the final name', async () => {
+        jest.useFakeTimers();
+        try {
+            const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+            const input = await renderGateNeedingSetup();
+
+            await user.type(input, 'miggy');
+            expect(mockCheckExists).not.toHaveBeenCalled();
+
+            await act(async () => {
+                jest.advanceTimersByTime(300);
+            });
+            await waitFor(() => expect(mockCheckExists).toHaveBeenCalledTimes(1));
+            expect(mockCheckExists).toHaveBeenCalledWith('miggy', null);
+        } finally {
+            jest.useRealTimers();
+        }
     });
 
     it('rejects names starting with fb_ whatever the case typed', async () => {

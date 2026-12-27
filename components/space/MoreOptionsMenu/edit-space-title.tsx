@@ -49,11 +49,19 @@ export function EditSpaceTitle({ space, handleCloseDialog }: EditSpaceTitleProps
                         name: string().max(32).required('Space name is required'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         <Field fullWidth name="name" component={TextFieldFormikMui} label="Space Name" variant="standard" autoFocus />
                     </Box>
                     {errorMessage &&
-                        <Typography width="100%" display="inline-flex" justifyContent="center" color="error.light">
+                        <Typography
+                            sx={{
+                                width: "100%",
+                                display: "inline-flex",
+                                justifyContent: "center",
+                                color: "error.light"
+                            }}>
                             {errorMessage}
                         </Typography>
                     }

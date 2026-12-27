@@ -45,20 +45,28 @@ export default function AuthenticatedLayout() {
     return (
         <>
             {/* Box to center the image */}
-            <Box display="flex" alignItems="center" justifyContent="center" >
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center"
+                }}>
                 {/* Box to control the size of the image responsively */}
                 <Box
-                    display="flex"
                     sx={{
-                        maxWidth: 270, // Default size
+                        display: "flex",
+
+                        // Default size
+                        maxWidth: 270,
+
                         '@media (max-width: 600px)': {
                             maxWidth: 210, // Below 600px
                         },
+
                         '@media (max-width: 350px)': {
                             maxWidth: 190, // Below 350px
-                        },
-                    }}
-                >
+                        }
+                    }}>
                     <img
                         src={curvedLogo.src ?? curvedLogo}
                         alt="logo"
@@ -117,7 +125,7 @@ const OldNavBarMenu= () => {
                     <Button
                         variant='text'
                         className={styles['landing-header__menu__item']}
-                        component={NextLink}
+                        component={NextLink} nativeButton={false}
                         href={page.linkTo}
                         key={key}
                         sx={{ my: 2, color: 'white' }}

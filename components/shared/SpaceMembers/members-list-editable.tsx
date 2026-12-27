@@ -76,8 +76,12 @@ export function MembersListEditable({ members, totalCount, spaceId, currentUserI
 
     if (!members.length) {
         return (
-            <Box py={2}>
-                <Typography variant="body2" color="text.secondary">
+            <Box sx={{
+                py: 2
+            }}>
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>
                     No members found in this space.
                 </Typography>
             </Box>
@@ -91,7 +95,12 @@ export function MembersListEditable({ members, totalCount, spaceId, currentUserI
                 text={toastMessage}
                 handleCloseToast={handleToastClose}
             />
-            <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+            <Typography
+                variant="subtitle2"
+                sx={{
+                    fontWeight: 600,
+                    color: "text.secondary"
+                }}>
                 Members ({members.length})
             </Typography>
             {errorMessage && (
@@ -172,8 +181,15 @@ export function MembersListEditable({ members, totalCount, spaceId, currentUserI
                         </ListItemAvatar>
                         <ListItemText
                             primary={
-                                <Box display="flex" alignItems="center" gap={1}>
-                                    <Typography component="span" variant="body1" fontWeight={500}>
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 1
+                                    }}>
+                                    <Typography component="span" variant="body1" sx={{
+                                        fontWeight: 500
+                                    }}>
                                         {member.username}
                                     </Typography>
                                     {member.spacerole && member.spacerole.role === 'admin' && (
@@ -192,7 +208,13 @@ export function MembersListEditable({ members, totalCount, spaceId, currentUserI
                                 </Box>
                             }
                             secondary={
-                                <Typography component="span" variant="body2" color="text.secondary" display="block">
+                                <Typography
+                                    component="span"
+                                    variant="body2"
+                                    sx={{
+                                        color: "text.secondary",
+                                        display: "block"
+                                    }}>
                                     {member.name || ''}
                                 </Typography>
                             }
@@ -215,7 +237,7 @@ export function MembersListEditable({ members, totalCount, spaceId, currentUserI
                 fullWidth
                 maxWidth="sm"
             >
-                <DialogTitle sx={{ m: 0, pt: 2 }} textAlign="center">
+                <DialogTitle sx={{ m: 0, pt: 2, textAlign: 'center' }}>
                     Remove Member
                 </DialogTitle>
                 <IconButton

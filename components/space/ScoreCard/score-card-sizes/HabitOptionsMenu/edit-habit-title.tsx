@@ -53,7 +53,9 @@ export function EditHabitTitle({ habit, handleCloseDialog }: EditHabitTitleProps
                         title: string().max(35).required('Habit title is required'),
                     })}
                 >
-                    <Box paddingBottom={2}>
+                    <Box sx={{
+                        paddingBottom: 2
+                    }}>
                         <Field fullWidth name="title" label="Title" variant="standard" component={TextFieldFormikMui} autoFocus />
                     </Box>
                 </FormikStep>

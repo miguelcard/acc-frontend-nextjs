@@ -84,7 +84,15 @@ export function DeleteAccountForm({ handleCloseDialog }: Props) {
     }
 
     return (
-        <Box component="form" onSubmit={handleSubmit} display="flex" flexDirection="column" gap={2} pb={2}>
+        <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 2,
+                pb: 2
+            }}>
             <Alert severity="warning">
                 This permanently deletes your account, your habits and your XP, and removes you from all your
                 spaces. Spaces with other members stay and get a new admin. This cannot be undone.
@@ -94,7 +102,9 @@ export function DeleteAccountForm({ handleCloseDialog }: Props) {
 
             {needsPassword ? (
                 <>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         Enter your password to confirm.
                     </Typography>
                     <PasswordField
@@ -108,7 +118,9 @@ export function DeleteAccountForm({ handleCloseDialog }: Props) {
                 </>
             ) : (
                 <>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         Type <strong>{DELETE_CONFIRMATION_WORD}</strong> to confirm.
                     </Typography>
                     <TextField

@@ -8,7 +8,11 @@ import { checkUsernameOrEmailExist } from '@/lib/fetch-mutations';
  * - cannot use the "fb_" prefix reserved for placeholder usernames
  * - not taken yet (async check against the backend)
  */
-export const usernameSchema = Yup
+/**
+ * Synchronous username rules (no backend call), for live field validation.
+ * The full `usernameSchema` below adds the async availability check.
+ */
+export const usernameFormatSchema = Yup
     .string()
     .required('Username is required')
     .min(3, 'Username must be at least 3 characters')
@@ -20,7 +24,9 @@ export const usernameSchema = Yup
     .test('no-reserved-prefix', 'Username cannot start with "fb_"', function (value) {
         if (!value) return true;
         return !value.toLowerCase().startsWith('fb_');
-    })
+    });
+
+export const usernameSchema = usernameFormatSchema
     .test('unique', 'Username is already taken', async function (value) {
         if (!value || value.length < 3) return true; // skip check for incomplete input
         const exists = await checkUsernameOrEmailExist(value, null);

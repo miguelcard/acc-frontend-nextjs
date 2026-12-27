@@ -77,7 +77,7 @@ export default function SideDrawer({ mobileOpen, handleDrawerToggle, navbarPages
                                 <ListItemButton
                                     key={key}
                                     sx={{ textAlign: 'left' }}
-                                    component={NextLink}
+                                    component={NextLink} nativeButton={false}
                                     href={page.linkTo}
                                 >
                                     <ListItemText

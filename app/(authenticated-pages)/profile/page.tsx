@@ -22,7 +22,14 @@ export default function Profile() {
     const { data: user, isLoading, isError, refetch } = useUser();
 
     if (isLoading && !user) {
-        return <Box py={6} display="flex" justifyContent="center"><CircularProgress color="secondary" size={60} /></Box>;
+        return (
+            <Box
+                sx={{
+                    py: 6,
+                    display: "flex",
+                    justifyContent: "center"
+                }}><CircularProgress color="secondary" size={60} /></Box>
+        );
     }
 
     if ((isError && !user) || !user) {
@@ -36,23 +43,48 @@ export default function Profile() {
     return (
         <>
             <Container component="section" maxWidth="lg" sx={{ pb: 5 }}>
-                <Box display="flex" flexDirection='column' justifyContent="center" alignItems="center" >
-                    <Typography fontSize='1.3em' fontWeight={800} pt={4} pb={6}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: 'column',
+                        justifyContent: "center",
+                        alignItems: "center"
+                    }}>
+                    <Typography
+                        sx={{
+                            fontSize: '1.3em',
+                            fontWeight: 800,
+                            pt: 4,
+                            pb: 6
+                        }}>
                         Profile
                     </Typography>
 
-                    <Box display='flex' flexDirection='row' alignItems='center' gap={3} maxWidth='100%' px={2}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 3,
+                            maxWidth: '100%',
+                            px: 2
+                        }}>
                         <ChangeUserAvatarModal user={user} />
-                        <Box display='flex' alignItems='center' gap={0.5} minWidth={0}>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 0.5,
+                                minWidth: 0
+                            }}>
                             <Typography
-                                fontSize='1.6em'
-                                fontWeight={600}
                                 sx={{
+                                    fontSize: '1.6em',
+                                    fontWeight: 600,
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
-                                    whiteSpace: 'nowrap',
-                                }}
-                            >
+                                    whiteSpace: 'nowrap'
+                                }}>
                                 {user.username}
                             </Typography>
                             <IconButton
@@ -69,17 +101,16 @@ export default function Profile() {
                     </Box>
                     {getDisplayEmail(user.email) && (
                         <Typography
-                            fontSize='1em'
-                            fontWeight={500}
-                            pt={3}
                             sx={{
+                                fontSize: '1em',
+                                fontWeight: 500,
+                                pt: 3,
                                 maxWidth: '100%',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
-                                px: 2,
-                            }}
-                        >
+                                px: 2
+                            }}>
                             {user.email}
                         </Typography>
                     )}
@@ -87,7 +118,14 @@ export default function Profile() {
                     <VerifyEmailNotice />
 
                     {/* XP & level card */}
-                    <Box width='100%' display='flex' justifyContent='center' px={2} pt={3}>
+                    <Box
+                        sx={{
+                            width: '100%',
+                            display: 'flex',
+                            justifyContent: 'center',
+                            px: 2,
+                            pt: 3
+                        }}>
                         <XPCard />
                     </Box>
 
@@ -96,5 +134,5 @@ export default function Profile() {
                 </Box>
             </Container>
         </>
-    )
+    );
 }

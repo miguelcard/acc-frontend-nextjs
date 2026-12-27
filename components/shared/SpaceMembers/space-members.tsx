@@ -51,13 +51,24 @@ export function MembersList({ spaceId }: { spaceId: number }) {
     const [selectedMember, setSelectedMember] = useState<MemberT | null>(null);
 
     if (isLoading) {
-        return <Box py={2} display="flex" justifyContent="center"><CircularProgress size={24} /></Box>;
+        return (
+            <Box
+                sx={{
+                    py: 2,
+                    display: "flex",
+                    justifyContent: "center"
+                }}><CircularProgress size={24} /></Box>
+        );
     }
 
     if (!response?.results?.length) {
         return (
-            <Box py={2}>
-                <Typography variant="body2" color="text.secondary">
+            <Box sx={{
+                py: 2
+            }}>
+                <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                }}>
                     No members found in this space.
                 </Typography>
             </Box>
@@ -66,7 +77,12 @@ export function MembersList({ spaceId }: { spaceId: number }) {
 
     return (
         <Box>
-            <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+            <Typography
+                variant="subtitle2"
+                sx={{
+                    fontWeight: 600,
+                    color: "text.secondary"
+                }}>
                 Members ({response.count})
             </Typography>
             <List sx={{ width: '100%', bgcolor: 'background.paper', maxHeight: 300, ...visibleScrollbarSx }}>
@@ -81,12 +97,16 @@ export function MembersList({ spaceId }: { spaceId: number }) {
                         </ListItemAvatar>
                         <ListItemText
                             primary={
-                                <Typography component="span" variant="body1" fontWeight={500}>
+                                <Typography component="span" variant="body1" sx={{
+                                    fontWeight: 500
+                                }}>
                                     {member.username}
                                 </Typography>
                             }
                             secondary={
-                                <Typography component="span" variant="body2" color="text.secondary">
+                                <Typography component="span" variant="body2" sx={{
+                                    color: "text.secondary"
+                                }}>
                                     {member.name || ''}
                                 </Typography>
                             }
@@ -113,7 +133,14 @@ export function MembersListWithRemove({ spaceId }: { spaceId: number }) {
     const loading = membersLoading || userLoading;
 
     if (loading) {
-        return <Box py={2} display="flex" justifyContent="center"><CircularProgress size={24} /></Box>;
+        return (
+            <Box
+                sx={{
+                    py: 2,
+                    display: "flex",
+                    justifyContent: "center"
+                }}><CircularProgress size={24} /></Box>
+        );
     }
 
 

@@ -42,8 +42,18 @@ export function SpaceAboutMembers({ spaceId, isAdmin }: SpaceAboutMembersProps) 
 
     return (
         <Box>
-            <Box display="flex" alignItems="center" justifyContent="space-between">
-                <Typography variant="subtitle2" fontWeight={600} color="text.secondary">
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between"
+                }}>
+                <Typography
+                    variant="subtitle2"
+                    sx={{
+                        fontWeight: 600,
+                        color: "text.secondary"
+                    }}>
                     Members{response ? ` (${response.count})` : ''}
                 </Typography>
                 <DialogModal
@@ -67,14 +77,23 @@ export function SpaceAboutMembers({ spaceId, isAdmin }: SpaceAboutMembersProps) 
             </Box>
 
             {isLoading && (
-                <Box py={2} display="flex" justifyContent="center">
+                <Box
+                    sx={{
+                        py: 2,
+                        display: "flex",
+                        justifyContent: "center"
+                    }}>
                     <CircularProgress size={24} />
                 </Box>
             )}
 
             {!isLoading && members.length === 0 && (
-                <Box py={2}>
-                    <Typography variant="body2" color="text.secondary">
+                <Box sx={{
+                    py: 2
+                }}>
+                    <Typography variant="body2" sx={{
+                        color: "text.secondary"
+                    }}>
                         No members found in this space.
                     </Typography>
                 </Box>
@@ -93,8 +112,15 @@ export function SpaceAboutMembers({ spaceId, isAdmin }: SpaceAboutMembersProps) 
                             </ListItemAvatar>
                             <ListItemText
                                 primary={
-                                    <Box display="flex" alignItems="center" gap={1}>
-                                        <Typography component="span" variant="body1" fontWeight={500}>
+                                    <Box
+                                        sx={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: 1
+                                        }}>
+                                        <Typography component="span" variant="body1" sx={{
+                                            fontWeight: 500
+                                        }}>
                                             {member.username}
                                         </Typography>
                                         {member.spacerole?.role === 'admin' && (
@@ -113,7 +139,9 @@ export function SpaceAboutMembers({ spaceId, isAdmin }: SpaceAboutMembersProps) 
                                     </Box>
                                 }
                                 secondary={
-                                    <Typography component="span" variant="body2" color="text.secondary">
+                                    <Typography component="span" variant="body2" sx={{
+                                        color: "text.secondary"
+                                    }}>
                                         {member.name || ''}
                                     </Typography>
                                 }
@@ -126,7 +154,12 @@ export function SpaceAboutMembers({ spaceId, isAdmin }: SpaceAboutMembersProps) 
             <PendingInvitesList spaceId={spaceId} />
 
             {isAdmin && (
-                <Box display="flex" justifyContent="center" pt={1}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        pt: 1
+                    }}>
                     <Button size="small" color="secondary" sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.95rem' }} onClick={() => router.push(`/spaces/${spaceId}/members`)}>
                         Manage members
                     </Button>

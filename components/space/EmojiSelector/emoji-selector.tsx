@@ -29,7 +29,15 @@ export function EmojiSelector({ title }: EmojiSelectorProps) {
     return (
         <Box>
             {title && (
-                <Typography component='div' fontSize={'0.9em'} fontWeight={400} color={'grey.600'} pb={2} textAlign={'center'}>
+                <Typography
+                    component='div'
+                    sx={{
+                        fontSize: '0.9em',
+                        fontWeight: 400,
+                        color: 'grey.600',
+                        pb: 2,
+                        textAlign: 'center'
+                    }}>
                     {title}
                 </Typography>
             )}
@@ -45,5 +53,5 @@ export function EmojiSelector({ title }: EmojiSelectorProps) {
                 ))}
             </Grid>
         </Box>
-    )
+    );
 }

@@ -16,7 +16,8 @@ import Link from '@mui/material/Link';
 import NextLink from 'next/link';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { usernameSchema } from '@/lib/username-validation';
+import { checkUsernameOrEmailExist } from '@/lib/fetch-mutations';
+import { usernameFormatSchema } from '@/lib/username-validation';
 
 /**
  * Prefix that the backend assigns to auto-generated usernames. Only accounts created before usernames
@@ -32,10 +33,18 @@ function isConfiguredLocally(uid: string | undefined): boolean {
     return !!uid && typeof window !== 'undefined' && localStorage.getItem(getLocalStorageKey(uid)) === 'true';
 }
 
-/** Yup validation schema for the form: the shared username rules, see lib/username-validation. */
+/** How long to wait after the last keystroke before checking availability with the backend. */
+const USERNAME_CHECK_DEBOUNCE_MS = 300;
+
+/** Yup validation schema for the form: only the synchronous rules, see lib/username-validation. */
 const usernameValidationSchema = Yup.object().shape({
-    username: usernameSchema,
+    username: usernameFormatSchema,
 });
+
+type UsernameAvailability = {
+    value: string;
+    status: 'available' | 'taken' | 'error';
+};
 
 interface UsernameSetupGateProps {
     children: React.ReactNode;
@@ -73,6 +82,7 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
     const [attempt, setAttempt] = useState(0); // bumped to retry loading the account
     const [submitting, setSubmitting] = useState(false);
     const [apiError, setApiError] = useState<string | null>(null);
+    const [availability, setAvailability] = useState<UsernameAvailability | null>(null);
     const patchUserMutation = usePatchUser({ attemptWhenOffline: true });
     const isOnline = useNetworkStatus();
 
@@ -144,6 +154,14 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
             setSubmitting(true);
             setApiError(null);
 
+            // Availability is checked on a debounce, not by the (sync) Formik schema: never submit while
+            // a check for this value is still pending or after it found the name taken.
+            const current = availability?.value === values.username ? availability : null;
+            if (!current || current.status === 'taken') {
+                setSubmitting(false);
+                return;
+            }
+
             const result = await patchUserMutation.mutateAsync({ username: values.username });
 
             if (result?.error) {
@@ -161,16 +179,41 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
         },
     });
 
+    // Availability check: debounced so typing a name only asks the backend once the user pauses.
+    // Changing the value (or leaving the form) cancels the pending timer and ignores stale responses.
+    const usernameValue = formik.values.username;
+    const usernameFormatError = formik.errors.username;
+    useEffect(() => {
+        if (needsSetup !== true || usernameFormatError || usernameValue.length < 3) return;
+        let cancelled = false;
+        const timer = setTimeout(async () => {
+            const exists = await checkUsernameOrEmailExist(usernameValue, null);
+            if (cancelled) return;
+            setAvailability({
+                value: usernameValue,
+                status: exists?.username_taken ? 'taken' : exists?.error ? 'error' : 'available',
+            });
+        }, USERNAME_CHECK_DEBOUNCE_MS);
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [needsSetup, usernameValue, usernameFormatError]);
+
     // Live feedback: show why the username is invalid while typing, not only after blur/submit. The
     // "too short" message waits for blur so it does not nag during the first characters.
-    const usernameValue = formik.values.username;
-    const usernameError = formik.errors.username;
-    const isCheckingUsername = formik.isValidating && usernameValue.length >= 3;
+    const currentAvailability = availability?.value === usernameValue ? availability : null;
+    const isCheckingUsername =
+        !usernameFormatError && usernameValue.length >= 3 && currentAvailability === null;
+    const usernameError =
+        usernameFormatError ||
+        (currentAvailability?.status === 'taken' ? 'Username is already taken' : undefined);
     const showUsernameError =
         Boolean(usernameError) &&
         !isCheckingUsername &&
         (Boolean(formik.touched.username) || usernameValue.length >= 3);
-    const usernameAvailable = !usernameError && !isCheckingUsername && !formik.isValidating && usernameValue.length >= 3;
+    const usernameAvailable =
+        !usernameFormatError && !isCheckingUsername && currentAvailability?.status === 'available';
     const usernameHelperText = showUsernameError
         ? usernameError
         : isCheckingUsername
@@ -184,7 +227,12 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
         return (
             <Container component="main" maxWidth="sm">
                 <Box sx={{ mt: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                    <Typography variant="body1" color="text.secondary" textAlign="center">
+                    <Typography
+                        variant="body1"
+                        sx={{
+                            color: "text.secondary",
+                            textAlign: "center"
+                        }}>
                         We couldn&apos;t load your account. Please check your connection and try again.
                     </Typography>
                     <Button variant="contained" color="secondary" onClick={retryLoading}>
@@ -198,7 +246,13 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
     // Still checking whether setup is needed
     if (needsSetup === null) {
         return (
-            <Box display="flex" justifyContent="center" alignItems="center" height="80vh">
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "80vh"
+                }}>
                 <CircularProgress color="secondary" size={60} />
             </Box>
         );
@@ -216,10 +270,22 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
                         alignItems: 'center',
                     }}
                 >
-                    <Typography component="h1" variant="h5" fontWeight={700} pb={2}>
+                    <Typography
+                        component="h1"
+                        variant="h5"
+                        sx={{
+                            fontWeight: 700,
+                            pb: 2
+                        }}>
                         Choose your username
                     </Typography>
-                    <Typography variant="body1" color="text.secondary" pb={4} textAlign="center">
+                    <Typography
+                        variant="body1"
+                        sx={{
+                            color: "text.secondary",
+                            pb: 4,
+                            textAlign: "center"
+                        }}>
                         Your username is how other community members will see you
                     </Typography>
                     <Box
@@ -254,7 +320,9 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
                             autoFocus
                         />
                         {apiError && (
-                            <Typography color="error" variant="body2" pb={1}>
+                            <Typography color="error" variant="body2" sx={{
+                                pb: 1
+                            }}>
                                 {apiError}
                             </Typography>
                         )}
@@ -263,14 +331,23 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
                             fullWidth
                             variant="contained"
                             color="secondary"
-                            disabled={submitting || !formik.isValid || !formik.dirty}
+                            disabled={submitting || !formik.isValid || !formik.dirty || isCheckingUsername || Boolean(usernameError)}
                             sx={{ mt: 3, py: 1.2 }}
                         >
                             {submitting ? <CircularProgress size={24} color="inherit" /> : 'Continue'}
                         </Button>
-                        <Typography variant="body1" color="text.primary" fontWeight={600} mt={4} textAlign="center">
+                        <Typography
+                            variant="body1"
+                            sx={{
+                                color: "text.primary",
+                                fontWeight: 600,
+                                mt: 4,
+                                textAlign: "center"
+                            }}>
                             Already have an account?{' '}
-                            <Link component={NextLink} href="/login" underline="always" color="secondary" fontWeight={700}>
+                            <Link component={NextLink} href="/login" underline="always" color="secondary" sx={{
+                                fontWeight: 700
+                            }}>
                                 Log in
                             </Link>
                         </Typography>

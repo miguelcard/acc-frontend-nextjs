@@ -11,7 +11,7 @@ import ClickAwayListener from '@mui/material/ClickAwayListener';
 import { alpha } from '@mui/material/styles';
 import WhatshotIcon from '@mui/icons-material/Whatshot';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
 import { useXPStats } from '@/lib/hooks/queries';
 import { MemberPublicStatsT, XPStatsT } from '@/lib/types-and-constants';
 
@@ -45,19 +45,35 @@ function StatPill({
 }) {
     return (
         <Box
-            display="flex"
-            flexDirection="column"
-            alignItems="center"
-            gap={0.3}
-            flex={1}
-        >
-            <Box display="flex" alignItems="center" gap={0.5} color="text.secondary">
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 0.3,
+                flex: 1
+            }}>
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 0.5,
+                    color: "text.secondary"
+                }}>
                 {icon}
-                <Typography fontSize="0.7rem" color="text.secondary" lineHeight={1}>
+                <Typography
+                    sx={{
+                        fontSize: "0.7rem",
+                        color: "text.secondary",
+                        lineHeight: 1
+                    }}>
                     {label}
                 </Typography>
             </Box>
-            <Typography fontSize="1.1rem" fontWeight={700}>
+            <Typography
+                sx={{
+                    fontSize: "1.1rem",
+                    fontWeight: 700
+                }}>
                 {value}
             </Typography>
         </Box>
@@ -83,24 +99,48 @@ export function XPCardContent({ stats, embedded = false }: { stats: XPStatsT | M
             }}
         >
             {/* ── Level badge + total XP ── */}
-            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1.5}>
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    mb: 1.5
+                }}>
                 <Box>
                     <Typography
-                        fontSize="0.88rem"
-                        fontWeight={600}
                         color="secondary"
-                        letterSpacing={0.8}
-                        textTransform="uppercase"
-                    >
+                        sx={{
+                            fontSize: "0.88rem",
+                            fontWeight: 600,
+                            letterSpacing: 0.8,
+                            textTransform: "uppercase"
+                        }}>
                         Level {level}
                     </Typography>
-                    <Typography fontSize="1.1rem" fontWeight={700} lineHeight={1.2}>
+                    <Typography
+                        sx={{
+                            fontSize: "1.1rem",
+                            fontWeight: 700,
+                            lineHeight: 1.2
+                        }}>
                         {levelLabel(level)}
                     </Typography>
                 </Box>
-                <Box textAlign="right">
-                    <Box display="flex" alignItems="center" justifyContent="flex-end" gap={0.4}>
-                        <Typography fontSize="0.85rem" color="text.secondary">
+                <Box sx={{
+                    textAlign: "right"
+                }}>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "flex-end",
+                            gap: 0.4
+                        }}>
+                        <Typography
+                            sx={{
+                                fontSize: "0.85rem",
+                                color: "text.secondary"
+                            }}>
                             Total XP
                         </Typography>
                         <ClickAwayListener onClickAway={() => setXpTooltipOpen(false)}>
@@ -113,7 +153,7 @@ export function XPCardContent({ stats, embedded = false }: { stats: XPStatsT | M
                                 disableTouchListener
                                 arrow
                                 placement="left"
-                                componentsProps={{ tooltip: { sx: { fontSize: '0.82rem' } } }}
+                                slotProps={{ tooltip: { sx: { fontSize: '0.82rem' } } }}
                             >
                                 <InfoOutlinedIcon
                                     onClick={() => setXpTooltipOpen((v) => !v)}
@@ -122,7 +162,12 @@ export function XPCardContent({ stats, embedded = false }: { stats: XPStatsT | M
                             </Tooltip>
                         </ClickAwayListener>
                     </Box>
-                    <Typography fontSize="1.25rem" fontWeight={800} color="secondary.main">
+                    <Typography
+                        sx={{
+                            fontSize: "1.25rem",
+                            fontWeight: 800,
+                            color: "secondary.main"
+                        }}>
                         {total_xp.toLocaleString()}
                     </Typography>
                 </Box>
@@ -141,14 +186,23 @@ export function XPCardContent({ stats, embedded = false }: { stats: XPStatsT | M
                     mb: 0.75,
                 }}
             />
-            <Typography fontSize="0.72rem" color="text.secondary" textAlign="right">
+            <Typography
+                sx={{
+                    fontSize: "0.72rem",
+                    color: "text.secondary",
+                    textAlign: "right"
+                }}>
                 {xp_into_level.toLocaleString()} / {xp_for_level.toLocaleString()} XP &nbsp;·&nbsp; to Level {level + 1}
             </Typography>
 
             <Divider sx={{ my: 2, opacity: 0.4 }} />
 
             {/* ── Stats row ── */}
-            <Box display="flex" justifyContent="space-around">
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-around"
+                }}>
                 <StatPill
                     icon={<WhatshotIcon sx={{ fontSize: '0.85rem' }} />}
                     label="Longest streak"

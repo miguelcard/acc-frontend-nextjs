@@ -79,15 +79,30 @@ export function AccountAuthForm({ handleCloseDialog }: Props) {
     const isCreate = mode === 'create';
 
     return (
-        <Box display="flex" flexDirection="column" gap={2} pb={2}>
-            <Typography variant="body2" color="text.secondary">
+        <Box
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 2,
+                pb: 2
+            }}>
+            <Typography variant="body2" sx={{
+                color: "text.secondary"
+            }}>
                 {isCreate
                     ? 'Back up your habits, XP and spaces with an email and password, so you can restore them on a new phone.'
                     : 'Sign in to an existing account. It replaces this guest profile; its current habits and spaces won\'t carry over.'}
             </Typography>
 
             {isCreate ? (
-                <Box component="form" onSubmit={handleCreate} display="flex" flexDirection="column" gap={2}>
+                <Box
+                    component="form"
+                    onSubmit={handleCreate}
+                    sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2
+                    }}>
                     {error && <Alert severity="error">{error}</Alert>}
                     <TextField
                         label="Email"
@@ -122,7 +137,9 @@ export function AccountAuthForm({ handleCloseDialog }: Props) {
                 />
             )}
 
-            <Typography variant="body2" align="center" color="text.secondary">
+            <Typography variant="body2" align="center" sx={{
+                color: "text.secondary"
+            }}>
                 {isCreate ? 'Already have an account?' : 'New here?'}{' '}
                 <Button
                     variant="text"

@@ -91,7 +91,13 @@ export function AllUserHabitsView({
                                 color: 'black',
                             }}
                         >
-                            <Box pb={0.5} gap={1.5} display='flex' flexDirection='row'>
+                            <Box
+                                sx={{
+                                    pb: 0.5,
+                                    gap: 1.5,
+                                    display: 'flex',
+                                    flexDirection: 'row'
+                                }}>
                                 {/* ==== Space Avatar surrounded by colorful gradient ring =====*/}
                                 <DialogModal
                                     button={
@@ -103,12 +109,18 @@ export function AllUserHabitsView({
                                     }
                                 />
                                 {/* =================== Space title (is in button attribute) With Modal to  create a new habit in that space and to go to space ===========  */}
-                                <Box alignSelf='center'>
+                                <Box sx={{
+                                    alignSelf: 'center'
+                                }}>
                                     <DialogModal
                                         button={
-                                            <Typography fontWeight={800} fontSize={`clamp(0.9rem, 2.5vw, 1.2rem)`} color='secondary'
-                                                sx={{ cursor: 'pointer' }}
-                                            >
+                                            <Typography
+                                                color='secondary'
+                                                sx={{
+                                                    fontWeight: 800,
+                                                    fontSize: `clamp(0.9rem, 2.5vw, 1.2rem)`,
+                                                    cursor: 'pointer'
+                                                }}>
                                                 {setMaxStringLength(space.name)}
                                             </Typography>
                                         }
@@ -160,7 +172,15 @@ export function AllUserHabitsView({
             {/* ============== Chip strip for spaces with no own habits =========== */}
             {spacesWithoutHabits.length > 0 && (
                 <Box sx={{ mt: spacesWithHabits.length > 0 ? 1 : 0, mb: 2, px: 1, py: 1 }}>
-                    <Typography variant='body2' color='text.secondary' fontWeight={700} letterSpacing={0.2} sx={{ mb: 1.5, fontSize: '0.95rem' }}>
+                    <Typography
+                        variant='body2'
+                        sx={{
+                            color: 'text.secondary',
+                            fontWeight: 700,
+                            letterSpacing: 0.2,
+                            mb: 1.5,
+                            fontSize: '0.95rem'
+                        }}>
                         Add your habits in other spaces
                     </Typography>
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
@@ -193,8 +213,12 @@ export function AllUserHabitsView({
                 <ContentCard sx={{ textAlign: 'center', padding: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
                     {!hasSpaces ? (
                         <>
-                            <Typography fontWeight={600}>You don&apos;t have any spaces yet</Typography>
-                            <Typography variant='body2' color='text.secondary'>Create a space first, then start adding habits to it.</Typography>
+                            <Typography sx={{
+                                fontWeight: 600
+                            }}>You don&apos;t have any spaces yet</Typography>
+                            <Typography variant='body2' sx={{
+                                color: 'text.secondary'
+                            }}>Create a space first, then start adding habits to it.</Typography>
                             <DialogModal
                                 button={
                                     <Button variant='contained' color='secondary' size='small' sx={{ borderRadius: '20px', textTransform: 'none' }}>
@@ -210,7 +234,9 @@ export function AllUserHabitsView({
                         // NOTE: This branch is unreachable — includeEmptySpaces:true guarantees
                         // all spaces appear, so length > 0 whenever hasSpaces is true.
                         // Kept as a safety net only.
-                        <Typography color='text.secondary'>You haven&apos;t created any habits yet</Typography>
+                        <Typography sx={{
+                            color: 'text.secondary'
+                        }}>You haven&apos;t created any habits yet</Typography>
                     )}
                 </ContentCard>
             )}
@@ -247,11 +273,23 @@ const ColorfulSpaceAvatar = ({ spaceIcon, onClick }: { spaceIcon: string, onClic
 );
 
 const SpaceModalTitle = ({iconAlias, spaceName} : {iconAlias : string | undefined, spaceName: string  }) => (
-    <Box display="flex" justifyContent="center" alignItems="center" flexDirection="column">
+    <Box
+        sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            flexDirection: "column"
+        }}>
         <Box sx={{ my: 2 }}>
             <SpaceIconAvatar iconAlias={iconAlias} size="3x" />
         </Box>
-        <Typography fontWeight={600} fontSize="1em" pb={2} color='secondary' >
+        <Typography
+            color='secondary'
+            sx={{
+                fontWeight: 600,
+                fontSize: "1em",
+                pb: 2
+            }}>
             {spaceName}
         </Typography>
     </Box>

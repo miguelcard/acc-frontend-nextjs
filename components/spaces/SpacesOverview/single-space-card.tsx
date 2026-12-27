@@ -73,32 +73,58 @@ export const CustomCard = ({
     return (
         <Box onClick={() => router.push(`/spaces/${space.id}`)} sx={styles.root}>
             <ContentCard >
-                <Box display='flex' >
-                    <Box py={2} pl={2} gap={1} display='flex' flexDirection='row'>
+                <Box sx={{
+                    display: 'flex'
+                }} >
+                    <Box
+                        sx={{
+                            py: 2,
+                            pl: 2,
+                            gap: 1,
+                            display: 'flex',
+                            flexDirection: 'row'
+                        }}>
                         <Avatar sx={styles.space_avatar} variant={'rounded'} >
                             <SpaceIconLogic iconAlias={space.icon_alias} size={'xl'} />
                         </Avatar>
-                        <Box alignSelf='center'>
+                        <Box sx={{
+                            alignSelf: 'center'
+                        }}>
                             {/* Note future: make this fonts responsive, use @media */}
-                            <Typography fontWeight={700} >
+                            <Typography sx={{
+                                fontWeight: 700
+                            }} >
                                 {setMaxStringLength(space.name, maxTitleLength)}
                             </Typography>
-                            <Typography component='div' fontSize={'0.8em'} fontWeight={400} color={'grey.600'}>
+                            <Typography
+                                component='div'
+                                sx={{
+                                    fontSize: '0.8em',
+                                    fontWeight: 400,
+                                    color: 'grey.600'
+                                }}>
                                 {/* TODO if this stays the "created by" make it clickable to the user creator profile */}
                                 {space.creator != undefined ? 'Created by ' + space.creator.username : ''}
                             </Typography>
                         </Box>
                     </Box>
-                    <Box  py={1} pr={0} onClick={(e) => e.stopPropagation()} sx={{ marginLeft: 'auto' }} >
+                    <Box
+                        onClick={(e) => e.stopPropagation()}
+                        sx={{
+                            py: 1,
+                            pr: 0,
+                            marginLeft: 'auto'
+                        }}>
                         <MoreOptionsMenu space={space} />
                     </Box>
                 </Box>
                 <Box
-                    pb={1}
-                    px={2}
-                    color={'grey.600'}
-                    fontSize={'0.9rem'}
-                >
+                    sx={{
+                        pb: 1,
+                        px: 2,
+                        color: 'grey.600',
+                        fontSize: '0.9rem'
+                    }}>
                     <Typography component='div' className={ubuntu.className} sx={{ pt: 1 }} >
                         {space.description ? (
                             setMaxStringLength(space.description, maxDescLength)
@@ -109,13 +135,26 @@ export const CustomCard = ({
                         )}
                     </Typography>
                 </Box>
-                <Box p={2} gap={2} display='flex' alignSelf='stretch' flexDirection='row'>
+                <Box
+                    sx={{
+                        p: 2,
+                        gap: 2,
+                        display: 'flex',
+                        alignSelf: 'stretch',
+                        flexDirection: 'row'
+                    }}>
                     {/* this is the avatars group server component that can be passed as props to this client component */}
                     <Box onClick={(e) => e.stopPropagation()} sx={{ overflow: 'hidden', flexShrink: 1 }}>
                         {children}
                     </Box>
                     {/* this is the invite members button */}
-                    <Box alignSelf='center' marginLeft='auto' flexShrink={0} onClick={(e) => e.stopPropagation()}>
+                    <Box
+                        onClick={(e) => e.stopPropagation()}
+                        sx={{
+                            alignSelf: 'center',
+                            marginLeft: 'auto',
+                            flexShrink: 0
+                        }}>
                         <Button
                             sx={styles.invite_button}
                             variant={'contained'}
