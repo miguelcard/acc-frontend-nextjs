@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { InviteMembers } from '@/components/space/MoreOptionsMenu/invite-members';
 import { UsernameSetupGate } from '@/components/auth/UsernameSetupGate/username-setup-gate';
@@ -411,6 +411,25 @@ describe('UsernameSetupGate', () => {
         await user.type(input, 'miggy');
 
         expect(await screen.findByText('Username is already taken')).toBeTruthy();
+    });
+
+    it('waits for a pause in typing before checking availability, and checks only the final name', async () => {
+        jest.useFakeTimers();
+        try {
+            const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+            const input = await renderGateNeedingSetup();
+
+            await user.type(input, 'miggy');
+            expect(mockCheckExists).not.toHaveBeenCalled();
+
+            await act(async () => {
+                jest.advanceTimersByTime(300);
+            });
+            await waitFor(() => expect(mockCheckExists).toHaveBeenCalledTimes(1));
+            expect(mockCheckExists).toHaveBeenCalledWith('miggy', null);
+        } finally {
+            jest.useRealTimers();
+        }
     });
 
     it('rejects names starting with fb_ whatever the case typed', async () => {
