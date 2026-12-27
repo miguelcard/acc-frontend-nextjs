@@ -19,6 +19,11 @@ jest.mock('@/lib/hooks/mutations', () => ({
     useCreateHabit: () => ({ mutateAsync: mockCreateHabit }),
 }));
 
+jest.mock('@/lib/hooks/queries', () => ({
+    SPACE_MEMBERS_LIST_LIMIT: 20,
+    useSpaceMembers: () => ({ data: { count: 0, results: [] } }),
+}));
+
 import CreateHabitAndInviteMembersModals from '@/components/space/CreateHabitModal/create-habit-modal';
 
 beforeEach(() => {

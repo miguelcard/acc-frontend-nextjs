@@ -1,5 +1,6 @@
 import { ReadonlyURLSearchParams } from 'next/navigation';
 import { getIdToken } from '@/lib/auth/firebase-auth';
+import { ALREADY_SPACE_MEMBER_MESSAGE } from '@/lib/types-and-constants';
 
 /**
  * Utility function to fetch data
@@ -124,6 +125,8 @@ export const getApiErrorMessage = (errorResponse: ApiError): string => {
             return `You have already reached the maximum amount of ${metaData.limit} habits that each user can create in this space.`;
         case 'SPACE_MEMBER_LIMIT_REACHED':
             return `This space has reached the maximum of ${metaData.limit} members. Remove a member or cancel a pending invitation to free up a seat.`;
+        case 'ALREADY_SPACE_MEMBER':
+            return ALREADY_SPACE_MEMBER_MESSAGE;
         case 'RATE_LIMIT_EXCEEDED':
             // The backend sends the limit, the window and optionally what is being limited (e.g. "invitations")
             return metaData.limit && metaData.window

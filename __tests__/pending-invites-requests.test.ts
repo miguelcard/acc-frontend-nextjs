@@ -116,6 +116,17 @@ describe('space member limit error', () => {
         const result = await createSpaceRole({ username_email: 'x@test.com', role: 'member', space: 12 }, 12);
         expect(result.error).toBe("We can't send invitation emails right now.");
     });
+
+    it('createSpaceRole shows the already-member message instead of the raw error object', async () => {
+        mockAuthenticatedFetch.mockResolvedValue(jsonResponse(400, {
+            detail: 'User is already a member of this space.',
+            error: { code: 'ALREADY_SPACE_MEMBER' },
+        }));
+
+        const result = await createSpaceRole({ username_email: 'miggy', role: 'member', space: 12 }, 12);
+
+        expect(result.error).toBe('User is already a member of this space.');
+    });
 });
 
 describe('queryKeys.spaceInvites', () => {

@@ -7,7 +7,8 @@ import React, { useState } from 'react';
 import { object, string } from 'yup';
 import { getUsernameEmailSuggestions } from '@/lib/fetch-mutations';
 import { useCreateSpaceRole } from '@/lib/hooks/mutations';
-import { PaginatedResponse } from '@/lib/types-and-constants';
+import { SPACE_MEMBERS_LIST_LIMIT, useSpaceMembers } from '@/lib/hooks/queries';
+import { PaginatedResponse, MemberT, ALREADY_SPACE_MEMBER_MESSAGE } from '@/lib/types-and-constants';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
@@ -42,6 +43,8 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
     const [errorMessage, setErrorMessage] = useState<string>();
     const [helpAnchorEl, setHelpAnchorEl] = useState<HTMLElement | null>(null);
     const createSpaceRoleMutation = useCreateSpaceRole(spaceId);
+    const { data: membersResponse } = useSpaceMembers(spaceId, SPACE_MEMBERS_LIST_LIMIT);
+    const existingMembers: MemberT[] = membersResponse?.results ?? [];
 
     /**
      * Fetches the usernames and emails that match with what the user is typing in the field
@@ -64,14 +67,19 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
         }
 
         const suggestedUsersResult: UsernameResult[] = paginatedUsersList.results;
+        const existingMemberIds = new Set(existingMembers.map((member) => member.id));
 
         // Loop of the results and add the usernames or emails that match the value to a list
-        // (usernames are case-insensitive, so the match must be too)
+        // (usernames are case-insensitive, so the match must be too). Users that already belong
+        // to the space (including the current user) are not suggested again.
         const autocompleteOptionsList: string[] = [];
         const lowercasedValue: string = value.trim().toLowerCase();
 
         suggestedUsersResult?.forEach((result) => {
-            if (result.username.toLowerCase().includes(lowercasedValue)) {
+            if (
+                !existingMemberIds.has(result.id) &&
+                result.username.toLowerCase().includes(lowercasedValue)
+            ) {
                 autocompleteOptionsList.push(result.username);
             }
         });
@@ -85,6 +93,19 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
     async function submitAddUserToSpace(values: FormikValues, spaceId: number) {
         // a new attempt starts: drop the error of the previous one
         setErrorMessage(undefined);
+
+        // The backend also rejects existing members; this gives immediate feedback for values
+        // typed manually instead of picking them from the suggestions.
+        const submittedValue = String(values.username_email ?? '').trim().toLowerCase();
+        const isExistingMember = existingMembers.some(
+            (member) =>
+                member.username?.toLowerCase() === submittedValue ||
+                member.email?.toLowerCase() === submittedValue,
+        );
+        if (isExistingMember) {
+            setErrorMessage(ALREADY_SPACE_MEMBER_MESSAGE);
+            return;
+        }
 
         // add extra values that are required in the request
         values.space = spaceId;

@@ -30,6 +30,12 @@ jest.mock('@/lib/hooks/mutations', () => ({
     },
 }));
 
+const mockUseSpaceMembers = jest.fn();
+jest.mock('@/lib/hooks/queries', () => ({
+    SPACE_MEMBERS_LIST_LIMIT: 20,
+    useSpaceMembers: (...args: unknown[]) => mockUseSpaceMembers(...args),
+}));
+
 let mockIsOnline = true;
 jest.mock('@/lib/hooks/useNetworkStatus', () => ({ useNetworkStatus: () => mockIsOnline }));
 
@@ -45,6 +51,7 @@ beforeEach(() => {
     jest.clearAllMocks();
     localStorage.clear();
     mockIsOnline = true;
+    mockUseSpaceMembers.mockReturnValue({ data: { count: 0, results: [] } });
 });
 
 // â”€â”€â”€ Invite members box â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -165,6 +172,51 @@ describe('InviteMembers', () => {
 
         expect(await screen.findByText(/No user found/)).toBeTruthy();
         expect(mockCreateSpaceRole.mock.calls[0][0].formData.username_email).toBe('Nobody');
+    });
+
+    it('does not suggest users who are already members of the space, including the current user', async () => {
+        mockUseSpaceMembers.mockReturnValue({
+            data: {
+                count: 2,
+                results: [
+                    { id: 1, username: 'miggy', email: 'miggy@test.com' },
+                    { id: 2, username: 'admin1', email: 'admin1@test.com' },
+                ],
+            },
+        });
+        mockSuggestions.mockResolvedValue({
+            results: [
+                { id: 1, username: 'miggy' },
+                { id: 2, username: 'admin1' },
+                { id: 3, username: 'miggy2' },
+            ],
+        });
+        const user = userEvent.setup();
+        render(<InviteMembers spaceId={1} />);
+
+        await user.type(screen.getByRole('combobox'), 'MIG');
+
+        expect(await screen.findByText('miggy2')).toBeTruthy();
+        expect(screen.queryByText('miggy')).toBeNull();
+        expect(screen.queryByText('admin1')).toBeNull();
+    });
+
+    it('rejects an existing member typed manually without calling the backend', async () => {
+        mockUseSpaceMembers.mockReturnValue({
+            data: {
+                count: 1,
+                results: [{ id: 1, username: 'miggy', email: 'miggy@test.com' }],
+            },
+        });
+        mockSuggestions.mockResolvedValue({ results: [] });
+        const user = userEvent.setup();
+        render(<InviteMembers spaceId={7} />);
+
+        await user.type(screen.getByRole('combobox'), 'miggy');
+        await user.click(screen.getByRole('button', { name: /invite/i }));
+
+        expect(await screen.findByText('User is already a member of this space.')).toBeTruthy();
+        expect(mockCreateSpaceRole).not.toHaveBeenCalled();
     });
 });
 
