@@ -111,6 +111,9 @@ export default function DialogModal({ button, childrenTitle, childrenBody, onOpe
 /**
  * Helper function to add the step, setStep and handleCloseDialog properties to the children components only if they accept these props
  * @returns the child component with the added props if needed
+ *
+ * childrenBody has to be created in a client component: one created on the server can arrive as a
+ * lazy reference, which is not a valid element, so it gets none of these props.
  */
 function BodyWrapper({ childrenBody, step, setStep, handleCloseDialog }: any) {
     if (!React.isValidElement(childrenBody)) {

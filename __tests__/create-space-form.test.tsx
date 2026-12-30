@@ -5,6 +5,7 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import CreateSpaceForm from '@/components/spaces/CreateSpaceModal/create-space-form';
+import CreateSpaceModal from '@/components/spaces/CreateSpaceModal/create-space-modal';
 
 const mockPush = jest.fn();
 jest.mock('next/navigation', () => ({
@@ -62,5 +63,18 @@ describe('CreateSpaceForm', () => {
         expect(onClose).not.toHaveBeenCalled();
         // still on the last step (description field), not reset to step 1
         expect(screen.getByLabelText(/description/i)).toBeTruthy();
+    });
+});
+
+describe('CreateSpaceModal', () => {
+    it('opens from the New Space button and moves past the first step', async () => {
+        const user = userEvent.setup();
+        render(<CreateSpaceModal />);
+
+        await user.click(screen.getByRole('button', { name: /new space/i }));
+        await user.type(await screen.findByLabelText(/space name/i), 'My space');
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+
+        expect(await screen.findByText('emoji selector')).toBeTruthy();
     });
 });
