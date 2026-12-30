@@ -1,6 +1,5 @@
 'use client';
 import { usePathname } from 'next/navigation';
-import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import Box from '@mui/material/Box';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -15,8 +14,8 @@ import { SpaceIconLogic } from '@/components/shared/space-icon';
 import DialogModal from '@/components/shared/DialogModal/dialog-modal';
 import QueryError from '@/components/shared/QueryError/query-error';
 import { ChangeAvatar } from '@/components/space/MoreOptionsMenu/change-avatar';
-import { EditSpaceTitle } from '@/components/space/MoreOptionsMenu/edit-space-title';
-import { EditSpaceDescription } from '@/components/space/MoreOptionsMenu/edit-space-description';
+import { SpaceAboutTitle } from '@/components/space/SpaceAbout/space-about-title';
+import { SpaceAboutDescription } from '@/components/space/SpaceAbout/space-about-description';
 import { SpaceAboutMembers } from '@/components/space/SpaceAbout/space-about-members';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useIsSpaceAdmin, useSpace } from '@/lib/hooks/queries';
@@ -62,10 +61,17 @@ export default function SpaceAboutClient() {
         );
     }
 
-    const hasDescription = Boolean(space.description?.trim());
-
     return (
-        <Container component="section" maxWidth="md" sx={{ minHeight: '100vh', position: 'relative' }}>
+        <Container
+            component="section"
+            maxWidth="md"
+            sx={{
+                minHeight: '100vh',
+                position: 'relative',
+                // room to scroll a field being edited above the keyboard, which overlays the page on native
+                'body.keyboard-open &': { pb: 'var(--keyboard-height)' },
+            }}
+        >
             <CssBaseline />
 
             <Box
@@ -121,104 +127,9 @@ export default function SpaceAboutClient() {
                     />
                 </Box>
 
-                {/* Title: clicking the text or the pencil opens the rename dialog */}
-                <Box
-                    sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        px: 2
-                    }}>
-                    <DialogModal
-                        button={
-                            <ButtonBase
-                                aria-label="Rename space"
-                                sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    gap: 0.5,
-                                    px: 1,
-                                    py: 0.5,
-                                    borderRadius: 1,
-                                    color: 'inherit',
-                                    '&:hover': { bgcolor: 'action.hover' }
-                                }}
-                            >
-                                <Typography
-                                    variant="h5"
-                                    component="span"
-                                    sx={{
-                                        fontWeight: 600,
-                                        textAlign: "center",
-                                        overflowWrap: 'anywhere'
-                                    }}>
-                                    {space.name}
-                                </Typography>
-                                <EditIcon sx={{ fontSize: 18, color: 'grey.600', flexShrink: 0 }} />
-                            </ButtonBase>
-                        }
-                        childrenTitle="Rename space"
-                        childrenBody={<EditSpaceTitle space={space} />}
-                        keyboardLift={1}
-                    />
-                </Box>
-
-                {/* Description: clicking the text or the pencil opens the edit dialog */}
-                <Box>
-                    <DialogModal
-                        button={
-                            <ButtonBase
-                                aria-label="Edit description"
-                                sx={{
-                                    display: 'block',
-                                    width: 'calc(100% + 8px)',
-                                    textAlign: 'inherit',
-                                    color: 'inherit',
-                                    p: 0.5,
-                                    mx: -0.5,
-                                    borderRadius: 1,
-                                    '&:hover': { bgcolor: 'action.hover' }
-                                }}
-                            >
-                                <Box
-                                    component="span"
-                                    sx={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "space-between"
-                                    }}>
-                                    <Typography
-                                        component="span"
-                                        variant="subtitle2"
-                                        sx={{
-                                            fontWeight: 600,
-                                            color: "text.secondary"
-                                        }}>
-                                        About
-                                    </Typography>
-                                    <EditIcon sx={{ fontSize: 18, color: 'grey.600' }} />
-                                </Box>
-                                <Typography
-                                    component="span"
-                                    variant="body1"
-                                    sx={{
-                                        display: 'block',
-                                        whiteSpace: 'pre-wrap',
-                                        overflowWrap: 'anywhere',
-                                        pt: 0.5,
-                                        color: hasDescription ? 'text.primary' : 'text.secondary'
-                                    }}
-                                >
-                                    {hasDescription ? space.description : 'No description yet.'}
-                                </Typography>
-                            </ButtonBase>
-                        }
-                        childrenTitle="Space description"
-                        childrenBody={<EditSpaceDescription space={space} />}
-                        keyboardLift={1}
-                    />
-                </Box>
+                {/* Name and description are edited in place */}
+                <SpaceAboutTitle key={`title-${space.id}`} space={space} />
+                <SpaceAboutDescription key={`description-${space.id}`} space={space} />
 
                 <Divider />
 

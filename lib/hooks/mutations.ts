@@ -37,12 +37,20 @@ export function useCreateSpace() {
     });
 }
 
-export function usePatchSpace(spaceId: number) {
+export function usePatchSpace(spaceId: number, options: { attemptWhenOffline?: boolean } = {}) {
     const qc = useQueryClient();
     return useMutation({
         mutationFn: ({ formData, id }: { formData: FormikValues; id: number }) =>
             patchSpace(formData, id),
-        onSuccess: () => {
+        // Same choice as usePatchUser: inline editors must fail rather than spin until the connection is back.
+        networkMode: options.attemptWhenOffline ? 'always' : 'online',
+        onSuccess: (updatedSpace: SpaceT, { formData }) => {
+            // Show the saved values at once instead of the old ones until the refetch lands. Only the fields that
+            // were sent are copied: the rest of this response has a different shape from the cached space.
+            if (updatedSpace && !updatedSpace.error) {
+                const saved = Object.fromEntries(Object.keys(formData).map((key) => [key, updatedSpace[key as keyof SpaceT]]));
+                qc.setQueryData(queryKeys.space(spaceId), (old: SpaceT | undefined) => old && { ...old, ...saved });
+            }
             qc.invalidateQueries({ queryKey: queryKeys.space(spaceId) });
             qc.invalidateQueries({ queryKey: queryKeys.spaces });
         },
