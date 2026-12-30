@@ -6,8 +6,8 @@ updates:
       interval: weekly
     open-pull-requests-limit: 10
     groups:
-      # Capacitor packages must always move together, and CI cannot test the native side:
-      # one PR for every Capacitor update, never auto-merged (see dependabot-automerge.yml).
+      # Capacitor packages must always move together, and CI cannot test them on a device:
+      # one PR for every Capacitor update, never auto-merged (see dependabot-automerge in workflows/ci.yml).
       capacitor:
         patterns: ["@capacitor/*"]
       # MUI major upgrades need @mui/material and @mui/icons-material to move together.
