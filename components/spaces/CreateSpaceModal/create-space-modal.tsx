@@ -1,6 +1,9 @@
+'use client';
+// Must stay a client component. Rendered on the server, <CreateSpaceForm /> reaches DialogModal
+// as a lazy reference, so it never receives setStep and the form is stuck on its first step.
 import DialogModal from "@/components/shared/DialogModal/dialog-modal";
 import CreateSpaceForm from "./create-space-form";
-import Button from "@mui/material/Button";
+import Button, { ButtonProps } from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import AddIcon from '@mui/icons-material/Add';
@@ -23,9 +26,10 @@ export default function CreateSpaceModal() {
 }
 
 
-const NewSpaceButton = () => {
+/** Passes its props on: DialogModal adds the onClick that opens the dialog */
+const NewSpaceButton = (props: ButtonProps) => {
     return (
-        <Button variant="outlined" color="secondary"
+        <Button {...props} variant="outlined" color="secondary"
             startIcon={<><AddIcon /><GroupsIcon /></>}
             sx={{ py: 1, mb: 4, borderWidth: '2px', '&:hover': { borderWidth: '2px' } }}
         >
