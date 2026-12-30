@@ -46,8 +46,7 @@ describe('useHabitScorecard week loading', () => {
 
     it('keeps the checkmark from a week ago when a refresh may not cover it', async () => {
         const weekAgo = subDays(new Date(), 7);
-        // Noon, so the date reads the same in any time zone.
-        const stored = `${format(weekAgo, 'yyyy-MM-dd')}T12:00:00`;
+        const stored = format(weekAgo, 'yyyy-MM-dd');
         const fetchWeek = jest.fn().mockResolvedValue([habit([stored])]);
         let habits = [habit([])];
         const { result, rerender } = renderHook(() => useHabitScorecard(habits, fetchWeek));

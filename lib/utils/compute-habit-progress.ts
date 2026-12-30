@@ -1,4 +1,5 @@
 import { CheckedDatesT, HabitT } from '@/lib/types-and-constants';
+import { parseCalendarDate } from '@/lib/client-utils';
 
 /**
  * Returns the start of the week (Monday 00:00:00) containing `anchor`.
@@ -48,7 +49,7 @@ export function configForDate(habit: HabitT, date: Date): { times: number; time_
     if (!history || history.length === 0) return { times: habit.times, time_frame: habit.time_frame };
     let result = { times: habit.times, time_frame: habit.time_frame };
     for (const entry of history) {
-        if (new Date(entry.effective_from) <= date) {
+        if (parseCalendarDate(entry.effective_from) <= date) {
             result = { times: entry.times, time_frame: entry.time_frame };
         } else {
             break;

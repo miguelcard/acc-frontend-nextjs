@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { CheckedDatesT, HabitT } from './types-and-constants';
 
 /**
@@ -85,6 +85,12 @@ export const setMaxStringLength = (text: string, maxLength?: number): string => 
 };
 
 /**
+ * Reads a calendar day from the API, such as "2026-12-30", as that day in the user's time zone.
+ * Don't use `new Date(string)` for these: it means midnight UTC, which west of UTC is still the day before.
+ */
+export const parseCalendarDate = (date: string): Date => parseISO(date);
+
+/**
  * @param habits
  * @return CheckedDatesT which is an object of all the date of the checked dates
  */
@@ -93,7 +99,7 @@ export const checkedDatesMap = (habits: HabitT[]) => {
 
     habits.forEach((habit) => {
         habit.checkmarks.forEach((checkmark) => {
-            const date = new Date(checkmark.date);
+            const date = parseCalendarDate(checkmark.date);
             const dateString = date.toDateString();
 
             // Initialize the date object if it doesn't exist
