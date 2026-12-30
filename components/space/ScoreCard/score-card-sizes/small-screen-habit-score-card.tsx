@@ -69,6 +69,7 @@ export const SmallScreenHabitScoreCard = (props: SmallScreenHabitScoreCardsProps
                                         top: 0,
                                         width: '4px',
                                         height: '100%',
+                                        zIndex: 1, // the checkboxes slide underneath it when the week changes
                                         bgcolor: 'rgba(150,150,150,0.15)',
                                         borderRadius: '8px 0 0 8px',
                                     }}>
@@ -131,9 +132,12 @@ export const SmallScreenHabitScoreCard = (props: SmallScreenHabitScoreCardsProps
 
                             {/* Checkboxes */}
                             <Box
+                                data-week-slide="days"
                                 sx={{
                                     display: 'flex',
                                     alignItems: 'center',
+                                    // Today's circle is bigger; without this, rows change height between weeks.
+                                    minHeight: `clamp(40px, 10vw, 42px)`,
                                     paddingInline: `clamp(5px, 2.5vw, 20px)`,
                                     gap: `clamp(4px, 8vw, 8px)`,
                                     justifyContent: 'space-between',

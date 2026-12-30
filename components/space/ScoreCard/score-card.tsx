@@ -11,6 +11,7 @@ import { ubuntu } from '@/styles/fonts/fonts';
 import UserAvatar from '@/components/shared/UserAvatar/user-avatar';
 import ContentCard from '@/components/shared/ContentCard/content-card';
 import { useHabitScorecard } from '@/lib/hooks/useHabitScorecard';
+import { useWeekSwipe, weekSwipeAreaSx } from '@/lib/hooks/useWeekSwipe';
 import { MemberLeaderboard } from './MemberLeaderboard/member-leaderboard';
 import { MemberProfileModal } from '@/components/shared/SpaceMembers/member-profile-modal';
 
@@ -24,9 +25,18 @@ type ScoreCardPropsT = {
 export function ScoreCard({ currentUser, spaceHabits, members, spaceId }: ScoreCardPropsT) {
 
     // Use shared hook for scorecard logic on dates and checkmarks
-    const { dates, setDates, checkedDates, setCheckedDates, updateCheckedDates } = 
-        useHabitScorecard(spaceHabits);
-        
+    const { dates, isPastWeek, goToPreviousWeek, goToNextWeek, goToCurrentWeek, checkedDates, setCheckedDates } =
+        useHabitScorecard(spaceHabits, async (dateRangeCode) => {
+            const res = await getAllHabitsAndCheckmarksFromSpace(spaceId, dateRangeCode);
+            return res.results;
+        });
+    const { setSwipeArea, showPreviousWeek, showNextWeek, showCurrentWeek } = useWeekSwipe({
+        isPastWeek,
+        onPreviousWeek: goToPreviousWeek,
+        onNextWeek: goToNextWeek,
+        onCurrentWeek: goToCurrentWeek,
+    });
+
     // ============================= Collapse state (specific to this view)
     // Members without habits start collapsed so empty scorecards don't take up the screen.
     // Once the user toggles a member's chevron, that explicit choice wins.
@@ -59,14 +69,6 @@ export function ScoreCard({ currentUser, spaceHabits, members, spaceId }: ScoreC
     }, [members, currentUser.id]);
 
 
-    // Wrapper to handle date range updates
-    const handleDateRangeUpdate = async (dateRangeCode: string) => {
-        await updateCheckedDates(dateRangeCode, async (code) => {
-            const res = await getAllHabitsAndCheckmarksFromSpace(spaceId, code);
-            return res.results;
-        });
-    };
-
     return (
         <Box sx={{
             mb: 9
@@ -81,101 +83,110 @@ export function ScoreCard({ currentUser, spaceHabits, members, spaceId }: ScoreC
                     currentUserId={currentUser.id}
                 />
             </Box>
-            <DatesRangeSelector dates={dates} setDates={setDates} updateCheckedDates={handleDateRangeUpdate} />
-            {orderedMembers.map((member) => {
-                const ownerHabits = spaceHabits?.filter((habit) => habit.owner === member.id);
-                return (
-                    <Box key={member.id}>
-                        {/* =========================================== Owner name */}
-                        <Box
-                            component={'div'}
-                            sx={{
-                                display: 'flex',
-                                width: '100%',
-                                gap: '5px',
-                                alignItems: 'center',
-                                height: '100%',
-                                marginBottom: 0.5,
-                                color: member.id === currentUser.id ? 'black' : 'gray',
-                                marginX: 1
-                            }}
-                        >
-                            {/* avatar picture or initials of the user in his scorecard */}
-                            <ButtonBase onClick={() => setSelectedMember(member)} sx={{ mx: 1, borderRadius: '50%' }}>
-                                <UserAvatar user={member} circleDiameter={28} initialsFontSize="0.9rem" initialsFontWeight={500} />
-                            </ButtonBase>
-                            {/* username on top of the scorecard */}
-                            <ButtonBase
-                                onClick={() => setSelectedMember(member)}
-                                sx={{ borderRadius: 1 }}
+            {/* Swiping anywhere in here changes the week */}
+            <Box ref={setSwipeArea} sx={weekSwipeAreaSx}>
+                <DatesRangeSelector
+                    dates={dates}
+                    isNextWeekDisabled={!isPastWeek}
+                    onPreviousWeek={showPreviousWeek}
+                    onNextWeek={showNextWeek}
+                    onCurrentWeek={showCurrentWeek}
+                />
+                {orderedMembers.map((member) => {
+                    const ownerHabits = spaceHabits?.filter((habit) => habit.owner === member.id);
+                    return (
+                        <Box key={member.id}>
+                            {/* =========================================== Owner name */}
+                            <Box
+                                component={'div'}
+                                sx={{
+                                    display: 'flex',
+                                    width: '100%',
+                                    gap: '5px',
+                                    alignItems: 'center',
+                                    height: '100%',
+                                    marginBottom: 0.5,
+                                    color: member.id === currentUser.id ? 'black' : 'gray',
+                                    marginX: 1
+                                }}
                             >
-                                <Typography
-                                    className={ubuntu.className}
-                                    sx={{
-                                        fontSize: `clamp(1rem, 2.5vw, 1.6rem)`,
-                                        fontWeight: 500,
-                                        letterSpacing: -0.4,
-                                    }}
+                                {/* avatar picture or initials of the user in his scorecard */}
+                                <ButtonBase onClick={() => setSelectedMember(member)} sx={{ mx: 1, borderRadius: '50%' }}>
+                                    <UserAvatar user={member} circleDiameter={28} initialsFontSize="0.9rem" initialsFontWeight={500} />
+                                </ButtonBase>
+                                {/* username on top of the scorecard */}
+                                <ButtonBase
+                                    onClick={() => setSelectedMember(member)}
+                                    sx={{ borderRadius: 1 }}
                                 >
-                                    {member.username}
-                                    {member.id === currentUser.id && ' (you)'}
-                                </Typography>
-                            </ButtonBase>
-                            {/* ======== Collapse arrow button ====== */}
-                            <ButtonBase
-                                onClick={() => handleCollapseMemberScoreCard(member.id)}
-                                sx={{ borderRadius: '5px', padding: '3px', marginRight: '5px', ml: 'auto' }}
-                            >
-                                <ChevronLeftIcon
-                                    sx={{
-                                        rotate: isMemberCollapsed(member.id) ? '-90deg' : '90deg',
-                                        transition: 'all 0.2s ease-in-out',
-                                        scale: '1.1',
-                                        // color: member.id === currentUser.id ? 'secondary.main' : 'grey.600'
-                                    }}
-                                />
-                            </ButtonBase>
-                        </Box>
-                        {/* ============== Habits and checkmaks =========== */}
-                        <ContentCard
-                            hidden={isMemberCollapsed(member.id)}
-                            sx={ownerHabits.length > 0 ? { mb: 3 } : { mb: 3, width: 'auto', maxWidth: 220, mx: 'auto' }}
-                        >
-                            {ownerHabits.length > 0 ? (
-                                <>
-                                    {/* disabled for now KISS, priority would be mobile view for now */}
-                                    {/* <FullScreenHabitScoreCard
-                                        dates={dates}
-                                        ownerHabits={ownerHabits}
-                                        checkedDates={checkedDates}
-                                        user={currentUser}
-                                        setCheckedDates={setCheckedDates}
-                                    /> */}
-                                    <SmallScreenHabitScoreCard
-                                        ownerHabits={ownerHabits}
-                                        user={currentUser}
-                                        checkedDates={checkedDates}
-                                        dates={dates}
-                                        setCheckedDates={setCheckedDates}
-                                        spaceId={spaceId}
-                                    />
-                                </>
-                            ) : (
-                                <Box sx={{ px: 1.5, py: 0.75, textAlign: 'center' }}>
-                                    <Typography variant="body2" color="text.secondary">
-                                        No habits created yet
+                                    <Typography
+                                        className={ubuntu.className}
+                                        sx={{
+                                            fontSize: `clamp(1rem, 2.5vw, 1.6rem)`,
+                                            fontWeight: 500,
+                                            letterSpacing: -0.4,
+                                        }}
+                                    >
+                                        {member.username}
+                                        {member.id === currentUser.id && ' (you)'}
                                     </Typography>
-                                </Box>
-                            )}
-                        </ContentCard>
+                                </ButtonBase>
+                                {/* ======== Collapse arrow button ====== */}
+                                <ButtonBase
+                                    onClick={() => handleCollapseMemberScoreCard(member.id)}
+                                    sx={{ borderRadius: '5px', padding: '3px', marginRight: '5px', ml: 'auto' }}
+                                >
+                                    <ChevronLeftIcon
+                                        sx={{
+                                            rotate: isMemberCollapsed(member.id) ? '-90deg' : '90deg',
+                                            transition: 'all 0.2s ease-in-out',
+                                            scale: '1.1',
+                                            // color: member.id === currentUser.id ? 'secondary.main' : 'grey.600'
+                                        }}
+                                    />
+                                </ButtonBase>
+                            </Box>
+                            {/* ============== Habits and checkmaks =========== */}
+                            <ContentCard
+                                hidden={isMemberCollapsed(member.id)}
+                                sx={ownerHabits.length > 0 ? { mb: 3 } : { mb: 3, width: 'auto', maxWidth: 220, mx: 'auto' }}
+                            >
+                                {ownerHabits.length > 0 ? (
+                                    <>
+                                        {/* disabled for now KISS, priority would be mobile view for now */}
+                                        {/* <FullScreenHabitScoreCard
+                                            dates={dates}
+                                            ownerHabits={ownerHabits}
+                                            checkedDates={checkedDates}
+                                            user={currentUser}
+                                            setCheckedDates={setCheckedDates}
+                                        /> */}
+                                        <SmallScreenHabitScoreCard
+                                            ownerHabits={ownerHabits}
+                                            user={currentUser}
+                                            checkedDates={checkedDates}
+                                            dates={dates}
+                                            setCheckedDates={setCheckedDates}
+                                            spaceId={spaceId}
+                                        />
+                                    </>
+                                ) : (
+                                    <Box sx={{ px: 1.5, py: 0.75, textAlign: 'center' }}>
+                                        <Typography variant="body2" color="text.secondary">
+                                            No habits created yet
+                                        </Typography>
+                                    </Box>
+                                )}
+                            </ContentCard>
                         
-                        {/* Divider below the scorecard */}
-                        {isMemberCollapsed(member.id) && (
-                            <Divider sx={{ my: 1, mx: 2 }} />
-                        )}
-                    </Box>
-                );
-            })}
+                            {/* Divider below the scorecard */}
+                            {isMemberCollapsed(member.id) && (
+                                <Divider sx={{ my: 1, mx: 2 }} />
+                            )}
+                        </Box>
+                    );
+                })}
+            </Box>
             <MemberProfileModal
                 member={selectedMember}
                 open={!!selectedMember}

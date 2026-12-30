@@ -1,6 +1,8 @@
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { startOfDay, subDays } from 'date-fns';
 import { CheckedDatesT, HabitT } from '@/lib/types-and-constants';
 import { checkedDatesMap, createWeekUUID, generateWeekDays, isWithinLast7Days } from '@/lib/client-utils';
+import { isPastWeek, shiftWeek } from '@/lib/utils/week-swipe';
 
 /**
  * Custom hook to manage habit scorecard state and logic
@@ -8,16 +10,12 @@ import { checkedDatesMap, createWeekUUID, generateWeekDays, isWithinLast7Days } 
  * 
  * At the end returns object with various functions that depend on states
  */
-export function useHabitScorecard(initialHabits: HabitT[]) {
-    // ============================= States initialization preparation
-    const weekDays = useMemo(() => generateWeekDays(), []);
-    const todayUUID = useMemo(() => createWeekUUID(), []);
+export function useHabitScorecard(initialHabits: HabitT[], fetchWeek?: (dateRangeCode: string) => Promise<HabitT[]>) {
     const newCheckedDates = useCallback((habits: HabitT[]) => checkedDatesMap(habits), []);
 
     // ============================= States declaration and initialization
-    const [dates, setDates] = useState(weekDays);
+    const [dates, setDates] = useState(() => generateWeekDays());
     const [checkedDates, setCheckedDates] = useState<CheckedDatesT>(newCheckedDates(initialHabits));
-    const [datesFetched, setDatesFetched] = useState([todayUUID]);
 
     // ============================= Sync checkedDates when a background refetch brings fresh server data
     //
@@ -27,7 +25,7 @@ export function useHabitScorecard(initialHabits: HabitT[]) {
     // `checkedDates` would stay stale. This effect merges the new server data in.
     //
     // Merge strategy: shallow-merge at the date level so that past weeks fetched via
-    // `updateCheckedDates` (date-range pagination) are preserved, while the current
+    // `loadWeek` (date-range pagination) are preserved, while the current
     // server data takes precedence for any date it covers.
     const prevHabitsRef = useRef<HabitT[]>(initialHabits);
     useEffect(() => {
@@ -43,11 +41,13 @@ export function useHabitScorecard(initialHabits: HabitT[]) {
                 // emits an empty entry to signal "nothing here any more".
                 const cleaned: CheckedDatesT = {};
                 for (const [date, habitsForDate] of Object.entries(prev)) {
-                    // Only clean dates within the current 7-day window — that's what
-                    // initialHabits actually covers. Past-week pagination data falls
-                    // outside this window and must be preserved as-is; wiping it would
+                    // Only clean dates that initialHabits is sure to cover. Past-week pagination
+                    // data falls outside them and must be preserved as-is; wiping it would
                     // make past checkmarks disappear after a mutation triggers a refetch.
-                    if (!isWithinLast7Days(new Date(date))) {
+                    // The server's window starts at today - 7 by its own (UTC) date, which can
+                    // already be tomorrow here, so today - 6 is the oldest date to rely on.
+                    const day = new Date(date);
+                    if (!isWithinLast7Days(day) || day < subDays(startOfDay(new Date()), 6)) {
                         cleaned[date] = habitsForDate;
                         continue;
                     }
@@ -67,29 +67,54 @@ export function useHabitScorecard(initialHabits: HabitT[]) {
         }
     }, [initialHabits]);
 
-    // ============================= Update checked dates for date range pagination
-    /**
-     * @param dateRangeCode string containing cm_to_date and cm_from_date for checkmarks pagination
-     * @param fetchFn async function that fetches habits for the given date range
-     */
-    const updateCheckedDates = useCallback(
-        async (dateRangeCode: string, fetchFn: (dateRangeCode: string) => Promise<HabitT[]>) => {
-            if (!datesFetched.includes(dateRangeCode)) {
-                const newHabits = await fetchFn(dateRangeCode);
-                setDatesFetched((prev) => [...prev, dateRangeCode]);
+    // ============================= Load past weeks
+    const requestedWeeksRef = useRef(new Set<string>());
+    const fetchWeekRef = useRef(fetchWeek);
+    useEffect(() => {
+        fetchWeekRef.current = fetchWeek;
+    });
 
-                const fetchedCheckedDates = checkedDatesMap(newHabits);
-                setCheckedDates((prev) => ({ ...prev, ...fetchedCheckedDates }));
-            }
-        },
-        [datesFetched]
-    );
+    const loadWeek = useCallback(async (week: Date[]) => {
+        const request = fetchWeekRef.current;
+        const dateRangeCode = createWeekUUID(-6, week[6]);
+        if (!request || requestedWeeksRef.current.has(dateRangeCode)) return;
+        requestedWeeksRef.current.add(dateRangeCode);
+
+        try {
+            const fetched = checkedDatesMap(await request(dateRangeCode));
+            setCheckedDates((prev) => {
+                const next = { ...prev };
+                for (const [date, habitsForDate] of Object.entries(fetched)) {
+                    next[date] = { ...next[date], ...habitsForDate };
+                }
+                return next;
+            });
+        } catch (error) {
+            // Forget the request, so the week is asked for again the next time it is shown.
+            requestedWeeksRef.current.delete(dateRangeCode);
+            console.warn('Could not load the checkmarks of a week:', error);
+        }
+    }, []);
+
+    useEffect(() => {
+        // The current week comes with `initialHabits`, so only past weeks need a request.
+        if (isPastWeek(dates)) loadWeek(dates);
+        // Stay one week ahead of the user, so the checkmarks are already there after a swipe back.
+        loadWeek(shiftWeek(dates, -1));
+    }, [dates, loadWeek]);
+
+    // ============================= Week navigation
+    const goToPreviousWeek = useCallback(() => setDates((current) => shiftWeek(current, -1)), []);
+    const goToNextWeek = useCallback(() => setDates((current) => shiftWeek(current, 1)), []);
+    const goToCurrentWeek = useCallback(() => setDates(generateWeekDays()), []);
 
     return {
         dates,
-        setDates,
+        isPastWeek: isPastWeek(dates),
+        goToPreviousWeek,
+        goToNextWeek,
+        goToCurrentWeek,
         checkedDates,
         setCheckedDates,
-        updateCheckedDates,
     };
 }

@@ -8,6 +8,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ContentCard from '@/components/shared/ContentCard/content-card';
 import { SmallScreenHabitScoreCard } from '@/components/space/ScoreCard/score-card-sizes/small-screen-habit-score-card';
 import { useHabitScorecard } from '@/lib/hooks/useHabitScorecard';
+import { useWeekSwipe, weekSwipeAreaSx, weekSwipeMinHeight } from '@/lib/hooks/useWeekSwipe';
 import { SpaceHabitsGroup } from '@/lib/utils/group-habits-by-space';
 import { SizeProp } from '@fortawesome/fontawesome-svg-core';
 import { setMaxStringLength } from '@/lib/client-utils';
@@ -41,8 +42,14 @@ export function AllUserHabitsView({
     );
 
     // Use shared hook for scorecard logic
-    const { dates, setDates, checkedDates, setCheckedDates, updateCheckedDates } =
-        useHabitScorecard(allUserHabits);
+    const { dates, isPastWeek, goToPreviousWeek, goToNextWeek, goToCurrentWeek, checkedDates, setCheckedDates } =
+        useHabitScorecard(allUserHabits, onDateRangeChange);
+    const { setSwipeArea, showPreviousWeek, showNextWeek, showCurrentWeek } = useWeekSwipe({
+        isPastWeek,
+        onPreviousWeek: goToPreviousWeek,
+        onNextWeek: goToNextWeek,
+        onCurrentWeek: goToCurrentWeek,
+    });
 
     // ============================= Collapse state (specific to this view)
     const [collapsedSpaces, setCollapsedSpaces] = useState<number[]>([]);
@@ -55,22 +62,17 @@ export function AllUserHabitsView({
         }
     };
 
-    // Wrapper to handle date range updates
-    const handleDateRangeUpdate = async (dateRangeCode: string) => {
-        if (onDateRangeChange) {
-            await updateCheckedDates(dateRangeCode, onDateRangeChange);
-        }
-    };
-
     const spacesWithHabits = userHabitsGroupedBySpace.filter(g => g.habits.length > 0);
     const spacesWithoutHabits = userHabitsGroupedBySpace.filter(g => g.habits.length === 0);
 
     return (
-        <Box sx={{ width: '100%' }}>
+        <Box ref={setSwipeArea} sx={{ width: '100%', ...weekSwipeAreaSx, minHeight: weekSwipeMinHeight(200) }}>
             <DatesRangeSelector
                 dates={dates}
-                setDates={setDates}
-                updateCheckedDates={handleDateRangeUpdate}
+                isNextWeekDisabled={!isPastWeek}
+                onPreviousWeek={showPreviousWeek}
+                onNextWeek={showNextWeek}
+                onCurrentWeek={showCurrentWeek}
             />
 
             {spacesWithHabits.map((spaceGroup) => {
