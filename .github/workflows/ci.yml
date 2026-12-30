@@ -51,3 +51,27 @@ jobs:
       - run: npx cap sync android
       - run: ./gradlew assembleDebug assembleRelease --console=plain
         working-directory: android
+
+  # Merges Dependabot's minor and patch updates, only after both jobs above pass. It does this
+  # itself instead of using GitHub auto-merge, which needs branch protection: private repositories
+  # only have that on paid plans, and without it `gh pr merge --auto` merges without waiting.
+  dependabot-automerge:
+    needs: [test, android-build]
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      # Major updates stay manual, and so do Capacitor updates (CI cannot test them on a device).
+      # --match-head-commit refuses the merge if the branch changed after CI tested it.
+      - if: steps.metadata.outputs.update-type != 'version-update:semver-major' && steps.metadata.outputs.dependency-group != 'capacitor'
+        run: gh pr merge --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
