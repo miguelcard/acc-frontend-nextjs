@@ -1,20 +1,14 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  Frontend of a habit-accountability app. Read AGENTS.md in this repo for conventions and commands.
+  Next.js 16 App Router, static export (no server, SSR or API routes), wrapped with Capacitor 9 (Android / iOS).
+  React 19, MUI 9, TanStack Query 5, Formik + Yup, Firebase Auth (anonymous, upgradable to email/password). Jest.
+  The backend is a separate repo (accountability_project, Django REST, endpoints under /api/v1/).
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  design:
+    - Say how the change behaves offline and on native vs web.
+    - List any backend endpoint or response change it depends on.
+  tasks:
+    - End with a task to run lint, type check and tests.

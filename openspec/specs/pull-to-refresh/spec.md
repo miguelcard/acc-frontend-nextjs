@@ -1,3 +1,10 @@
+# pull-to-refresh Specification
+
+## Purpose
+Let native app users refresh data with a pull-down gesture.
+
+## Requirements
+
 ### Requirement: Pull-to-refresh gesture on native platforms
 The app SHALL provide a pull-down gesture on all authenticated pages when running on a native Capacitor platform (iOS or Android) that triggers a full React Query cache invalidation and refetch of all active queries.
 

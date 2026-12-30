@@ -1,7 +1,7 @@
 ﻿# push-registration Specification
 
 ## Purpose
-TBD - created by archiving change push-notifications. Update Purpose after archive.
+Manage the app's push notification permission and device token across first launch, token refresh and sign-out.
 ## Requirements
 ### Requirement: Request notification permission on native platforms
 The app SHALL request push permission on first launch on native platforms and SHALL NOT do so on web.

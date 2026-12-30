@@ -1,7 +1,7 @@
 # habit-timeframe-change-feedback Specification
 
 ## Purpose
-TBD - created by archiving change timeframe-change-transition-ux. Update Purpose after archive.
+Tell users what happens to tracking and XP when they switch a habit between weekly and monthly, before and after saving.
 ## Requirements
 ### Requirement: Inline hint shown when time_frame selection changes in Edit Habit form
 When the user selects a `time_frame` value in the Edit Habit form that differs from the habit's current `time_frame`, the system SHALL display an informational `Alert` below the time_frame dropdown immediately (without requiring save).

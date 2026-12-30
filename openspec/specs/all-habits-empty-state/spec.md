@@ -1,4 +1,9 @@
-﻿## ADDED Requirements
+﻿# all-habits-empty-state Specification
+
+## Purpose
+Keep the all-habits page useful when the user has no spaces or no habits in some spaces.
+
+## Requirements
 
 ### Requirement: Show contextual empty state when user has no spaces
 When the user has no spaces at all, the all-habits page SHALL display a message explaining that a space is needed first, along with a CTA button that opens the Create Space modal inline (not a page navigation), so the user can create a space without leaving the page.
@@ -48,3 +53,7 @@ If a habit references a space ID that no longer exists (e.g. the space was delet
 
 ### Requirement: `groupHabitsBySpace` supports empty-space inclusion
 The `groupHabitsBySpace` utility SHALL accept an optional `includeEmptySpaces` boolean parameter (default `false`). When `true`, spaces with no matching habits SHALL be appended to the result with an empty habits array, after all spaces that have habits.
+
+#### Scenario: Empty spaces appended on request
+- **WHEN** `groupHabitsBySpace` is called with `includeEmptySpaces` set to `true`
+- **THEN** spaces with no matching habits SHALL be returned with an empty habits array, after the spaces that have habits

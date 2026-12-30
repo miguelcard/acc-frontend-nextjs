@@ -1,3 +1,8 @@
+# member-completion-leaderboard Specification
+
+## Purpose
+Show at a glance how far each space member is with their habits in the current period.
+
 ## Requirements
 
 ### Requirement: Member completion leaderboard card with SVG ring
