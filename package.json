@@ -67,6 +67,7 @@
   },
   "overrides": {
     "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0"
+    "@types/react-dom": "19.3.0",
+    "parse5": "^8.1.1"
   }
 }
