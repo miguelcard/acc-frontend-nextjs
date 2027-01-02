@@ -18,6 +18,7 @@ import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import { toggleCheckmark } from './checkmark-toggle';
 import { isWithinLast7Days, setMaxStringLength } from '@/lib/client-utils';
 import styles from './habit-score-card.module.css';
+import { ReportButton } from '@/components/shared/Report/report-button';
 import { HabitOptionsMenu } from './HabitOptionsMenu/habit-options-menu';
 import { useAddCheckmark, useDeleteCheckmark } from '@/lib/hooks/mutations';
 
@@ -94,7 +95,11 @@ export const FullScreenHabitScoreCard = ({ dates, ownerHabits, checkedDates, use
                                             <Typography className={styles['habit_title']} title={habit.title}>
                                                 {setMaxStringLength(habit.title, 20)}
                                             </Typography>
-                                            {habit.owner === user.id && <HabitOptionsMenu habit={habit} />}
+                                            {habit.owner === user.id ? (
+                                                <HabitOptionsMenu habit={habit} />
+                                            ) : (
+                                                <ReportButton targetType="habit" targetId={habit.id} iconOnly />
+                                            )}
                                         </Box>
                                     </StyledTableCell>
                                     {/* ============================= CheckMarks HCf */}

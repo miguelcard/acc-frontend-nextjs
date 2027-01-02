@@ -19,9 +19,12 @@ import {
     patchUser,
     addCheckmark,
     deleteCheckmark,
+    createReport,
+    blockUser,
+    unblockUser,
 } from '@/lib/fetch-mutations';
 import { FormikValues } from 'formik';
-import { CreateHabitT, CheckMarkT, HabitT, SpaceT } from '@/lib/types-and-constants';
+import { CreateHabitT, CheckMarkT, CreateReportT, HabitT, SpaceT } from '@/lib/types-and-constants';
 
 // ────────────────────────────────────────────────────────────
 // Spaces
@@ -233,6 +236,44 @@ export function useDeleteCheckmark(spaceId: number) {
             qc.invalidateQueries({ queryKey: queryKeys.recurrentHabits });
             // Invalidate XP stats so the Profile page reflects XP changes immediately.
             qc.invalidateQueries({ queryKey: queryKeys.xpStats });
+        },
+    });
+}
+
+// ────────────────────────────────────────────────────────────
+// Reports
+// ────────────────────────────────────────────────────────────
+
+/** Nothing cached changes. Tried right away even when offline, so the form never hangs. */
+export function useCreateReport() {
+    return useMutation({
+        mutationFn: (report: CreateReportT) => createReport(report),
+        networkMode: 'always',
+    });
+}
+
+// ────────────────────────────────────────────────────────────
+// Blocked users
+// ────────────────────────────────────────────────────────────
+
+export function useBlockUser() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (userId: number) => blockUser(userId),
+        networkMode: 'always',
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: queryKeys.blockedUsers });
+        },
+    });
+}
+
+export function useUnblockUser() {
+    const qc = useQueryClient();
+    return useMutation({
+        mutationFn: (userId: number) => unblockUser(userId),
+        networkMode: 'always',
+        onSuccess: () => {
+            qc.invalidateQueries({ queryKey: queryKeys.blockedUsers });
         },
     });
 }

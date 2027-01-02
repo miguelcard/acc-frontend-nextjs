@@ -29,7 +29,7 @@ interface UsernameResult {
 
 /** How long the "invited" toast stays visible (one second longer than the default 4s). */
 export const INVITE_TOAST_DURATION_MS = 5000;
-export const INVITE_EMAIL_SENT_MESSAGE = 'Invitation email sent! They can join once they create an account.';
+export const INVITE_EMAIL_SENT_MESSAGE = 'Invitation email sent! They can join from the link in it.';
 export const USER_INVITED_MESSAGE = 'User successfully invited!';
 
 /**
@@ -94,14 +94,10 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
         // a new attempt starts: drop the error of the previous one
         setErrorMessage(undefined);
 
-        // The backend also rejects existing members; this gives immediate feedback for values
-        // typed manually instead of picking them from the suggestions.
+        // The backend also rejects existing members (by username or email); this gives immediate feedback
+        // for usernames typed manually instead of picked from the suggestions. Members' emails are not sent here.
         const submittedValue = String(values.username_email ?? '').trim().toLowerCase();
-        const isExistingMember = existingMembers.some(
-            (member) =>
-                member.username?.toLowerCase() === submittedValue ||
-                member.email?.toLowerCase() === submittedValue,
-        );
+        const isExistingMember = existingMembers.some((member) => member.username?.toLowerCase() === submittedValue);
         if (isExistingMember) {
             setErrorMessage(ALREADY_SPACE_MEMBER_MESSAGE);
             return;
@@ -120,8 +116,8 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
         }
 
         // Backend distinguishes between adding an existing user immediately (SpaceRole object,
-        // no `invited` flag, no email is sent) and creating a pending invite for an unregistered
-        // email (`invited: true`, an invitation email is sent).
+        // no `invited` flag, no email is sent) and creating a pending invite for an email that is
+        // unregistered or was never confirmed (`invited: true`, an invitation email is sent).
         const toastMessage = createdSpaceRole?.invited ? INVITE_EMAIL_SENT_MESSAGE : USER_INVITED_MESSAGE;
         handleToastOpen?.(toastMessage);
         handleCloseDialog?.();
@@ -162,8 +158,8 @@ export function InviteMembers({ spaceId, handleCloseDialog, handleToastOpen, chi
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
                 >
                     <Typography variant="body2" sx={{ p: 2, maxWidth: 280 }}>
-                        Add someone by username or email. If they don&apos;t have an account yet, we&apos;ll email
-                        them an invitation to sign up.
+                        Add someone by username or email. If they don&apos;t have an account yet, or haven&apos;t
+                        confirmed their email, we&apos;ll email them an invitation.
                     </Typography>
                 </Popover>
             </Box>

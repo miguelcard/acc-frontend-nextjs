@@ -14,6 +14,17 @@ You need a `.env.local` with `NEXT_PUBLIC_API` and the `NEXT_PUBLIC_FIREBASE_*` 
 
 ## Pre-launch checklist
 
+### Legal pages
+
+`/privacy`, `/terms` and `/delete-account` are drafts, not legal advice.
+
+- [ ] Replace the `YOUR_` values in `lib/legal-details.ts`, confirm the publisher name and minimum age, and review the texts.
+- [ ] Make sure the contact address receives mail.
+- [ ] Publish the web build and give Play Console the `/privacy` and `/delete-account` URLs. The host must serve `/privacy` from `privacy.html`.
+- [ ] Keep the statements true: schedule the invite cleanup, and have a way to delete an account requested by email.
+
+### Deep links
+
 Deep links for invitations (iOS Universal Links / Android App Links) are implemented but use placeholders. Find them all with `grep -r YOUR_ --exclude-dir=node_modules --exclude-dir=.next .`
 
 - [ ] **Production domain:** replace `YOUR_PRODUCTION_DOMAIN` in `android/app/src/main/AndroidManifest.xml` and `ios/App/App/App.entitlements`, and set `FRONTEND_URL` in production.

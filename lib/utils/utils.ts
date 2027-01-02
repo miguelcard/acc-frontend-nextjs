@@ -125,6 +125,9 @@ export const getApiErrorMessage = (errorResponse: ApiError): string => {
             return `You have already reached the maximum amount of ${metaData.limit} habits that each user can create in this space.`;
         case 'SPACE_MEMBER_LIMIT_REACHED':
             return `This space has reached the maximum of ${metaData.limit} members. Remove a member or cancel a pending invitation to free up a seat.`;
+        case 'USER_CANNOT_BE_ADDED':
+            // The wording depends on who blocked whom, which only the backend knows
+            return errorResponse.detail || 'This user cannot be added.';
         case 'ALREADY_SPACE_MEMBER':
             return ALREADY_SPACE_MEMBER_MESSAGE;
         case 'RATE_LIMIT_EXCEEDED':

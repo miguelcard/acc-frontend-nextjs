@@ -5,16 +5,19 @@ import { Style as StatusBarStyle } from '@capacitor/status-bar';
 // When CAP_LIVE_RELOAD=true, the app connects to your local dev server
 // instead of using the bundled static files.
 const liveReload = process.env.CAP_LIVE_RELOAD === 'true';
+// CAP_LOCAL_BACKEND=true is set by the npm scripts that build against a local http:// backend.
+const localDev = liveReload || process.env.CAP_LOCAL_BACKEND === 'true';
 
 const config: CapacitorConfig = {
   appId: 'com.avidhabits.app',
-  appName: 'Accountability',
+  appName: 'AvidHabits',
   webDir: 'out',
   server: {
-    // Serve the app over http:// instead of https:// on Android.
-    // This prevents "Mixed Content" errors when calling a local HTTP backend (10.0.2.2:8000).
-    // Safe for development; for production the backend should use HTTPS and this can be removed.
-    androidScheme: 'http',
+    // Android serves the app from https://localhost. For local development only it is served over http://,
+    // which prevents "Mixed Content" errors when calling a local HTTP backend (10.0.2.2:8000).
+    // Release builds must not use http: changing the scheme later changes the WebView origin, which wipes
+    // local storage, including the sign-in (guests would lose their data).
+    ...(localDev ? { androidScheme: 'http' } : {}),
 
     // Live-reload: point the app at your Next.js dev server.
     // Automatically set by `npm run cap:live-reload`.

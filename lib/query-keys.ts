@@ -5,6 +5,7 @@
 export const queryKeys = {
     // ---- User ----
     user: ['user'] as const,
+    blockedUsers: ['user', 'blocks'] as const,
 
     // ---- Spaces ----
     spaces: ['spaces'] as const,

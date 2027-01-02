@@ -10,6 +10,8 @@ import EditIcon from '@mui/icons-material/Edit';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import InsertEmoticonIcon from '@mui/icons-material/InsertEmoticon';
 import LogoutIcon from '@mui/icons-material/Logout';
+import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
+import { ReportForm } from '@/components/shared/Report/report-form';
 import { grey } from '@mui/material/colors';
 import DialogModal from '@/components/shared/DialogModal/dialog-modal';
 import { SpaceT } from '@/lib/types-and-constants';
@@ -91,6 +93,15 @@ export function MoreOptionsMenu({ space }: MoreOptionsMenuProps) {
             },
             icon: <InsertEmoticonIcon sx={sxIconStyle} />,
             childrenBody: <ChangeAvatar space={space} />,
+        },
+        {
+            name: 'Report space',
+            click: () => {
+                handleCloseOptionsMenu();
+            },
+            icon: <FlagOutlinedIcon sx={sxIconStyle} />,
+            childrenBody: <ReportForm targetType="space" targetId={space.id} />,
+            keyboardLift: 1,
         },
         {
             name: 'Leave space',

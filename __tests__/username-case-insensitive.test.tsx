@@ -10,6 +10,8 @@ import { getUsernameEmailSuggestions, checkUsernameOrEmailExist } from '@/lib/fe
 import { getUser } from '@/lib/fetch-queries';
 import { USERNAME_REQUIRED_EVENT } from '@/lib/auth/username-required-event';
 
+import { LEGAL_DETAILS } from '@/lib/legal-details';
+
 jest.mock('@/lib/fetch-mutations', () => ({
     getUsernameEmailSuggestions: jest.fn(),
     checkUsernameOrEmailExist: jest.fn(),
@@ -139,7 +141,7 @@ describe('InviteMembers', () => {
         await user.click(screen.getByRole('button', { name: /invite/i }));
 
         await waitFor(() =>
-            expect(handleToastOpen).toHaveBeenCalledWith('Invitation email sent! They can join once they create an account.'),
+            expect(handleToastOpen).toHaveBeenCalledWith('Invitation email sent! They can join from the link in it.'),
         );
     });
 
@@ -223,6 +225,18 @@ describe('InviteMembers', () => {
 // â”€â”€â”€ Username setup gate (after anonymous sign-in) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 describe('UsernameSetupGate', () => {
+    const TERMS = LEGAL_DETAILS.termsVersion;
+
+    /** A device that already knows this account: username chosen and terms accepted. */
+    function rememberAccount() {
+        localStorage.setItem('username_configured_firebase-uid-1', 'true');
+        localStorage.setItem('terms_accepted_firebase-uid-1', TERMS);
+    }
+
+    async function tickTerms(user: ReturnType<typeof userEvent.setup>) {
+        await user.click(screen.getByRole('checkbox', { name: /i agree/i }));
+    }
+
     async function renderGateNeedingSetup() {
         mockGetUser.mockResolvedValue({ username: 'fb_abcdef' });
         mockCheckExists.mockResolvedValue({ username_taken: false });
@@ -236,7 +250,7 @@ describe('UsernameSetupGate', () => {
     }
 
     it('shows the app straight away for users that already chose a username', async () => {
-        mockGetUser.mockResolvedValue({ username: 'miggy' });
+        mockGetUser.mockResolvedValue({ username: 'miggy', terms_version: TERMS });
         render(
             <UsernameSetupGate>
                 <div>app content</div>
@@ -268,7 +282,7 @@ describe('UsernameSetupGate', () => {
         expect(await screen.findByText(/couldn.t load your account/i)).toBeTruthy();
         expect(screen.queryByText('app content')).toBeNull();
 
-        mockGetUser.mockResolvedValue({ username: 'miggy' });
+        mockGetUser.mockResolvedValue({ username: 'miggy', terms_version: TERMS });
         await userEvent.setup().click(screen.getByRole('button', { name: /try again/i }));
 
         expect(await screen.findByText('app content')).toBeTruthy();
@@ -291,7 +305,7 @@ describe('UsernameSetupGate', () => {
     });
 
     it('a pending-profile answer shows the form and a later "username required" event re-checks even with a stale flag', async () => {
-        localStorage.setItem('username_configured_firebase-uid-1', 'true'); // this device remembers a chosen username
+        rememberAccount(); // this device remembers a chosen username
         render(
             <UsernameSetupGate>
                 <div>app content</div>
@@ -310,7 +324,7 @@ describe('UsernameSetupGate', () => {
     });
 
     it('does not loop when the backend keeps answering "username required" (throttled)', async () => {
-        localStorage.setItem('username_configured_firebase-uid-1', 'true');
+        rememberAccount();
         render(
             <UsernameSetupGate>
                 <div>app content</div>
@@ -319,7 +333,7 @@ describe('UsernameSetupGate', () => {
         await screen.findByText('app content');
 
         // the check finds a real username, so the app comes back, yet requests keep being refused
-        mockGetUser.mockResolvedValue({ id: 3, username: 'miggy' });
+        mockGetUser.mockResolvedValue({ id: 3, username: 'miggy', terms_version: TERMS });
         window.dispatchEvent(new Event(USERNAME_REQUIRED_EVENT));
         await waitFor(() => expect(mockGetUser).toHaveBeenCalledTimes(1));
         await waitFor(() => expect(localStorage.getItem('username_configured_firebase-uid-1')).toBe('true'));
@@ -338,6 +352,7 @@ describe('UsernameSetupGate', () => {
         mockIsOnline = false;
 
         await user.type(input, 'miggy');
+        await tickTerms(user);
         const button = screen.getByRole('button', { name: /continue/i });
         await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
         await user.click(button);
@@ -380,11 +395,12 @@ describe('UsernameSetupGate', () => {
         const input = await renderGateNeedingSetup();
 
         await user.type(input, 'MiGgY');
+        await tickTerms(user);
         const button = screen.getByRole('button', { name: /continue/i });
         await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
         await user.click(button);
 
-        await waitFor(() => expect(mockPatchUser).toHaveBeenCalledWith({ username: 'miggy' }));
+        await waitFor(() => expect(mockPatchUser).toHaveBeenCalledWith({ username: 'miggy', terms_version: TERMS }));
         expect(mockCheckExists).toHaveBeenCalledWith('miggy', null);
         expect(await screen.findByText('app content')).toBeTruthy();
         expect(localStorage.getItem('username_configured_firebase-uid-1')).toBe('true');
@@ -448,6 +464,7 @@ describe('UsernameSetupGate', () => {
         mockPatchUser.mockResolvedValue({ error: 'Something went wrong' });
 
         await user.type(input, 'miggy');
+        await tickTerms(user);
         const button = screen.getByRole('button', { name: /continue/i });
         await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
         await user.click(button);

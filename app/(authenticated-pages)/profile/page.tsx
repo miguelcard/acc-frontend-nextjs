@@ -13,6 +13,8 @@ import VerifyEmailNotice from '@/components/profile/VerifyEmailNotice/verify-ema
 import { getDisplayEmail } from '@/lib/utils/email';
 import { useUser } from '@/lib/hooks/queries';
 import QueryError from '@/components/shared/QueryError/query-error';
+import { LegalLinks } from '@/components/shared/LegalLinks/legal-links';
+import { BlockedUsers } from '@/components/profile/BlockedUsers/blocked-users';
 
 
 /**
@@ -130,7 +132,11 @@ export default function Profile() {
                     </Box>
 
                     <ChangeUserFields user={user} />
-                    
+
+                    <BlockedUsers />
+
+                    <LegalLinks />
+
                 </Box>
             </Container>
         </>

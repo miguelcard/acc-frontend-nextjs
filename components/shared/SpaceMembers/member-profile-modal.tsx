@@ -10,7 +10,9 @@ import Typography from '@mui/material/Typography';
 import Skeleton from '@mui/material/Skeleton';
 import { lighten } from '@mui/material/styles';
 import { MemberT } from '@/lib/types-and-constants';
-import { useMemberPublicStats } from '@/lib/hooks/queries';
+import { useMemberPublicStats, useUser } from '@/lib/hooks/queries';
+import { ReportButton } from '@/components/shared/Report/report-button';
+import { BlockButton } from '@/components/shared/Block/block-button';
 import { XPCardContent } from '@/components/profile/XPCard/xp-card';
 import UserAvatar from '@/components/shared/UserAvatar/user-avatar';
 
@@ -22,6 +24,7 @@ interface MemberProfileModalProps {
 
 export function MemberProfileModal({ member, open, onClose }: MemberProfileModalProps) {
     const { data: stats, isLoading, isError } = useMemberPublicStats(member?.id ?? null);
+    const { data: currentUser } = useUser();
 
     return (
         <Dialog
@@ -101,6 +104,12 @@ export function MemberProfileModal({ member, open, onClose }: MemberProfileModal
                     </Typography>
                 )}
                 {stats && <XPCardContent stats={stats} embedded />}
+                {member && currentUser && member.id !== currentUser.id && (
+                    <Box sx={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 2, mt: 2 }}>
+                        <ReportButton targetType="user" targetId={member.id} />
+                        <BlockButton userId={member.id} username={member.username} />
+                    </Box>
+                )}
             </DialogContent>
         </Dialog>
     );

@@ -40,16 +40,18 @@ Before calling a change done, run lint, type check and tests. CI also runs the b
 The `cap:*` and `dev:emulator` / `dev:device` scripts sync the native projects and open Android Studio or Xcode. They need the developer's machine and emulator or device, so run them only when asked.
 
 - `cap:android-emulator`: static build against `http://10.0.2.2:8000/api`
-- `cap:android-device`, `dev:device`: use the dev machine's LAN IP `192.168.0.128` (also listed in `next.config.js` and `network_security_config.xml`)
+- `cap:android-device`, `dev:device`: use the dev machine's LAN IP `192.168.0.128` (also listed in `next.config.js` and `android/app/src/debug/res/xml/network_security_config.xml`)
+- Android serves the app over `https://` and allows no cleartext traffic in release builds. Local `http://` backends work only through the scripts above (they set `CAP_LOCAL_BACKEND` or `CAP_LIVE_RELOAD` for `cap sync`), not through `cap:sync` / `cap:android`.
+- Release signing reads the gitignored `android/keystore.properties`.
 
 ## Layout
 
 ```
 app/          Routes only: thin pages that fetch with hooks and lay out components
-  (landing)/  (auth)/  (authenticated-pages)/
+  (landing)/  (auth)/  (authenticated-pages)/  (legal)/
 components/
   shared/     Generic, domain-agnostic building blocks
-  all-habits/ auth/ landing/ profile/ space/ spaces/ theme/
+  all-habits/ auth/ landing/ legal/ profile/ space/ spaces/ theme/
 lib/
   authenticated-fetch.ts   HTTP transport: ID token, App Check header, one retry on 401, 9 s timeout
   fetch-queries.ts         Reads used by React Query
@@ -71,7 +73,7 @@ Dependencies point one way: `app` → `components` → `lib`. Don't import anoth
 
 - **Providers** (`app/layout.tsx`): `CapacitorPluginsInit`, then `ThemeRegistry` → `OfflineBanner` + `AuthProvider` → `QueryProvider` → `Toaster` + pages.
 - **Auth**: Firebase signs in anonymously on first load. A guest can upgrade to email/password (same UID), log in, reset the password, verify the email and delete the account.
-- **Username gate**: authenticated pages sit behind `UsernameSetupGate`. The backend creates the user only when a username is chosen; until then most endpoints return 403 `USERNAME_REQUIRED`, which `authenticatedFetch` turns into an event the gate listens for.
+- **Username gate**: authenticated pages sit behind `UsernameSetupGate`, which also asks people to accept the terms (raise `termsVersion` in `lib/legal-details.ts` to ask everyone again). The backend creates the user only when a username is chosen; until then most endpoints return 403 `USERNAME_REQUIRED`, which `authenticatedFetch` turns into an event the gate listens for.
 - **Offline**: the query cache is persisted for 24 h on native. Show cached data when there is some; error screens are for when there is none. If the shape of cached data changes, bump `buster` in `components/shared/QueryProvider`.
 - **Push**: Android only (`lib/push-notifications.ts`). iOS still needs an APNs key.
 - **Deep links**: `/signup?invite=<token>` only (`lib/utils/deep-link.ts`, `useDeepLinkHandler`). Production domain, Apple Team ID and fingerprints are still placeholders; see the checklist in `README.md`.
@@ -110,6 +112,10 @@ Dependencies point one way: `app` → `components` → `lib`. Don't import anoth
 ## Backend contract
 
 `NEXT_PUBLIC_API` ends in `/api`; endpoints are under `/v1/`. Auth is a Firebase ID token as a Bearer header. When an endpoint's shape changes, change both repos.
+
+## Before release
+
+The legal pages still have `YOUR_` placeholders (`lib/legal-details.ts`). When release or publishing work comes up, remind the user and go through the pre-launch checklist in `README.md`.
 
 ## Secrets
 

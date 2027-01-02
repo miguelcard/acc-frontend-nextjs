@@ -15,6 +15,8 @@ const mockPush = jest.fn();
 let mockToken: string | null = 'tok-123';
 let mockIsAnonymous: boolean | null = true;
 
+import { LEGAL_DETAILS } from '@/lib/legal-details';
+
 jest.mock('next/navigation', () => ({
     useRouter: () => ({ push: mockPush }),
     useSearchParams: () => ({ get: (key: string) => (key === 'invite' ? mockToken : null) }),
@@ -47,11 +49,18 @@ jest.mock('@/lib/fetch-queries', () => ({
     getUser: (...args: unknown[]) => mockGetUser(...args),
 }));
 
+/** Ticks the terms box when the form shows one (only when submitting creates the account). */
+async function acceptTerms() {
+    const box = screen.queryByRole('checkbox', { name: /i agree/i }) as HTMLInputElement | null;
+    if (box && !box.checked) await userEvent.setup().click(box);
+}
+
 async function fillAndSubmit(buttonName: RegExp, username = 'newbie') {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(/email/i), 'me@example.com');
     await user.type(screen.getByLabelText(/^password/i), 'secret123');
     if (username) await user.type(screen.getByLabelText(/username/i), username);
+    await acceptTerms();
     await user.click(screen.getByRole('button', { name: buttonName }));
 }
 
@@ -87,7 +96,7 @@ describe('SignUp page (invite flow)', () => {
 
         await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/spaces'));
         expect(mockLinkWithEmail).toHaveBeenCalledWith('me@example.com', 'secret123');
-        expect(mockAcceptInvite).toHaveBeenCalledWith('tok-123', 'newbie');
+        expect(mockAcceptInvite).toHaveBeenCalledWith('tok-123', 'newbie', LEGAL_DETAILS.termsVersion);
         expect(mockSignInWithEmail).not.toHaveBeenCalled();
     });
 
@@ -102,6 +111,7 @@ describe('SignUp page (invite flow)', () => {
         expect(screen.getByRole('button', { name: /sign in & join space/i })).toBeTruthy();
         expect(mockAcceptInvite).not.toHaveBeenCalled();
 
+        await acceptTerms();
         await userEvent.setup().click(screen.getByRole('button', { name: /sign in & join space/i }));
 
         await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/spaces'));
@@ -152,11 +162,13 @@ describe('SignUp page (invite flow)', () => {
         await user.type(screen.getByLabelText(/email/i), 'typo@example.com');
         await user.type(screen.getByLabelText(/^password/i), 'secret123');
         await user.type(screen.getByLabelText(/username/i), 'newbie');
+        await acceptTerms();
         await user.click(screen.getByRole('button', { name: /create account/i }));
         await screen.findByText(/invite was sent to/i);
 
         await user.clear(screen.getByLabelText(/email/i));
         await user.type(screen.getByLabelText(/email/i), 'me@example.com');
+        await acceptTerms();
         await user.click(screen.getByRole('button', { name: /create account/i }));
 
         await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/spaces'));
@@ -214,6 +226,7 @@ describe('SignUp page (invite flow)', () => {
         await screen.findByText('Gym Crew');
 
         expect(screen.queryByLabelText(/password/i)).toBeNull();
+        await acceptTerms();
         await userEvent.setup().click(screen.getByRole('button', { name: /join space/i }));
 
         await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/spaces'));
@@ -227,6 +240,7 @@ describe('SignUp page (invite flow)', () => {
         mockAcceptInvite.mockResolvedValue({ error: 'This invite is for a different email address.' });
         render(<SignUp />);
         await screen.findByText('Gym Crew');
+        await acceptTerms();
         await userEvent.setup().click(screen.getByRole('button', { name: /join space/i }));
 
         expect(await screen.findByText(/different email address/i)).toBeTruthy();
@@ -347,13 +361,15 @@ describe('SignUp page: choosing a username', () => {
         await screen.findByText('Gym Crew');
         const user = userEvent.setup();
 
+        await acceptTerms();
         await user.click(screen.getByRole('button', { name: /join space/i }));
         expect(await screen.findByText('Choose a username to continue.')).toBeTruthy();
 
         await user.type(screen.getByLabelText(/username/i), 'newbie');
+        await acceptTerms();
         await user.click(screen.getByRole('button', { name: /join space/i }));
 
-        await waitFor(() => expect(mockAcceptInvite).toHaveBeenLastCalledWith('tok-123', 'newbie'));
+        await waitFor(() => expect(mockAcceptInvite).toHaveBeenLastCalledWith('tok-123', 'newbie', LEGAL_DETAILS.termsVersion));
         await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/spaces'));
         expect(mockLinkWithEmail).not.toHaveBeenCalled();
     });

@@ -50,7 +50,7 @@ export default function QueryProvider({ children }: { children: React.ReactNode 
                  * changes (e.g., after a breaking API change) to force a
                  * full cache discard.
                  */
-                buster: 'v1',
+                buster: 'v2',
             }}
         >
             {children}
