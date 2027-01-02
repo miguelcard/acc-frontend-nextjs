@@ -18,6 +18,8 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { checkUsernameOrEmailExist } from '@/lib/fetch-mutations';
 import { usernameFormatSchema } from '@/lib/username-validation';
+import { hasAcceptedTerms, LEGAL_DETAILS } from '@/lib/legal-details';
+import { TermsConsent } from '@/components/legal/TermsConsent/terms-consent';
 
 /**
  * Prefix that the backend assigns to auto-generated usernames. Only accounts created before usernames
@@ -31,6 +33,15 @@ function getLocalStorageKey(uid: string): string {
 
 function isConfiguredLocally(uid: string | undefined): boolean {
     return !!uid && typeof window !== 'undefined' && localStorage.getItem(getLocalStorageKey(uid)) === 'true';
+}
+
+/** Holds the version of the terms this account accepted, as last seen on this device. */
+function getTermsStorageKey(uid: string): string {
+    return `terms_accepted_${uid}`;
+}
+
+function isAcceptedLocally(uid: string | undefined): boolean {
+    return !!uid && typeof window !== 'undefined' && hasAcceptedTerms(localStorage.getItem(getTermsStorageKey(uid)));
 }
 
 /** How long to wait after the last keystroke before checking availability with the backend. */
@@ -51,19 +62,21 @@ interface UsernameSetupGateProps {
 }
 
 /**
- * Gate component that prompts new users (guests included) to choose a personalized username
- * before they can access the authenticated pages.
+ * Gate component that prompts new users (guests included) to choose a personalized username and accept the
+ * terms before they can access the authenticated pages, which is where they write things others can see.
+ * Accounts that have a username but never accepted the current terms are asked for that alone.
  *
  * Detection logic:
- * 1. Check localStorage for `username_configured_<firebase_uid>` flag → if set, skip
+ * 1. Check localStorage for the `username_configured_<firebase_uid>` and `terms_accepted_<firebase_uid>` flags → if both are good, skip
  * 2. Otherwise, fetch the user from the backend. A user needs to choose a username when the backend has
  *    no user for this session yet (`profile_pending`, the normal case for a new guest: the backend only
  *    creates the user when the username is chosen), or still has an auto-generated `fb_` username.
  * 3. If so → show the "Choose your username" form
- * 4. After submit → set the localStorage flag so they're never prompted again
+ * 4. After submit → set the localStorage flags so they're not prompted again until the terms change
  *
  * If the account cannot be loaded the gate does NOT let the user through (they would use the app
- * without a username): it offers to retry instead.
+ * without a username): it offers to retry instead. A device that already knows the account has a username
+ * lets them in, so that being offline after the terms changed does not lock anyone out.
  */
 export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
     const { user } = useAuth();
@@ -76,8 +89,12 @@ export function UsernameSetupGate({ children }: UsernameSetupGateProps) {
 function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
     const { user } = useAuth();
     const uid = user?.uid;
-    // null = checking. Already configured on this device (see isConfiguredLocally): no need to check.
-    const [needsSetup, setNeedsSetup] = useState<boolean | null>(() => (isConfiguredLocally(uid) ? false : null));
+    // null = checking. Already configured on this device and terms accepted: no need to check.
+    const [needsSetup, setNeedsSetup] = useState<boolean | null>(() =>
+        isConfiguredLocally(uid) && isAcceptedLocally(uid) ? false : null,
+    );
+    const [needsTerms, setNeedsTerms] = useState(false);
+    const [termsChecked, setTermsChecked] = useState(false);
     const [loadFailed, setLoadFailed] = useState(false);
     const [attempt, setAttempt] = useState(0); // bumped to retry loading the account
     const [submitting, setSubmitting] = useState(false);
@@ -97,7 +114,7 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
         if (!uid) return;
 
         // Fast path: already configured
-        if (isConfiguredLocally(uid)) return;
+        if (isConfiguredLocally(uid) && isAcceptedLocally(uid)) return;
 
         const flagKey = getLocalStorageKey(uid);
         let cancelled = false;
@@ -107,16 +124,22 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
             .then((backendUser: UserT) => {
                 if (cancelled) return;
                 if (backendUser.profile_pending || !backendUser.username || backendUser.username.startsWith(AUTO_USERNAME_PREFIX)) {
+                    setNeedsTerms(false);
                     setNeedsSetup(true);
                 } else {
                     // Username was already personalized (e.g. set on a previous device)
                     localStorage.setItem(flagKey, 'true');
+                    const accepted = hasAcceptedTerms(backendUser.terms_version);
+                    if (accepted) localStorage.setItem(getTermsStorageKey(uid), backendUser.terms_version!);
+                    setNeedsTerms(!accepted);
                     setNeedsSetup(false);
                 }
             })
             .catch(() => {
+                if (cancelled) return;
+                if (isConfiguredLocally(uid)) setNeedsSetup(false);
                 // Can't determine whether a username is needed: do not let them through without one
-                if (!cancelled) setLoadFailed(true);
+                else setLoadFailed(true);
             });
 
         return () => {
@@ -157,12 +180,15 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
             // Availability is checked on a debounce, not by the (sync) Formik schema: never submit while
             // a check for this value is still pending or after it found the name taken.
             const current = availability?.value === values.username ? availability : null;
-            if (!current || current.status === 'taken') {
+            if (!current || current.status === 'taken' || !termsChecked) {
                 setSubmitting(false);
                 return;
             }
 
-            const result = await patchUserMutation.mutateAsync({ username: values.username });
+            const result = await patchUserMutation.mutateAsync({
+                username: values.username,
+                terms_version: LEGAL_DETAILS.termsVersion,
+            });
 
             if (result?.error) {
                 setApiError(result.error);
@@ -170,14 +196,35 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
                 return;
             }
 
-            // Success — set flag and proceed to app
+            // Success — set flags and proceed to app
             if (user) {
                 localStorage.setItem(getLocalStorageKey(user.uid), 'true');
+                localStorage.setItem(getTermsStorageKey(user.uid), LEGAL_DETAILS.termsVersion);
             }
             setNeedsSetup(false);
             setSubmitting(false);
         },
     });
+
+    // An existing account accepting the terms
+    async function acceptTerms() {
+        if (!isOnline) {
+            setApiError("You're offline. Check your connection and try again.");
+            return;
+        }
+
+        setSubmitting(true);
+        setApiError(null);
+        const result = await patchUserMutation.mutateAsync({ terms_version: LEGAL_DETAILS.termsVersion });
+        setSubmitting(false);
+
+        if (result?.error) {
+            setApiError(result.error);
+            return;
+        }
+        if (uid) localStorage.setItem(getTermsStorageKey(uid), LEGAL_DETAILS.termsVersion);
+        setNeedsTerms(false);
+    }
 
     // Availability check: debounced so typing a name only asks the backend once the user pauses.
     // Changing the value (or leaving the form) cancels the pending timer and ignores stale responses.
@@ -319,6 +366,9 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
                             }}
                             autoFocus
                         />
+                        <Box sx={{ mt: 1, width: '100%' }}>
+                            <TermsConsent checked={termsChecked} onChange={setTermsChecked} />
+                        </Box>
                         {apiError && (
                             <Typography color="error" variant="body2" sx={{
                                 pb: 1
@@ -331,7 +381,9 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
                             fullWidth
                             variant="contained"
                             color="secondary"
-                            disabled={submitting || !formik.isValid || !formik.dirty || isCheckingUsername || Boolean(usernameError)}
+                            disabled={
+                                submitting || !termsChecked || !formik.isValid || !formik.dirty || isCheckingUsername || Boolean(usernameError)
+                            }
                             sx={{ mt: 3, py: 1.2 }}
                         >
                             {submitting ? <CircularProgress size={24} color="inherit" /> : 'Continue'}
@@ -357,6 +409,40 @@ function UsernameSetupGateForUser({ children }: UsernameSetupGateProps) {
         );
     }
 
-    // Username is set — render the app
+    if (needsTerms) {
+        return (
+            <Container component="main" maxWidth="sm">
+                <Box sx={{ mt: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, mx: 'auto', maxWidth: 320 }}>
+                    <Typography component="h1" variant="h5" sx={{ fontWeight: 700 }}>
+                        Before you continue
+                    </Typography>
+                    <Typography variant="body1" sx={{ color: 'text.secondary', textAlign: 'center' }}>
+                        Please read and accept our terms to keep using {LEGAL_DETAILS.appName}.
+                    </Typography>
+                    <TermsConsent checked={termsChecked} onChange={setTermsChecked} />
+                    {apiError && (
+                        <Typography color="error" variant="body2">
+                            {apiError}
+                        </Typography>
+                    )}
+                    <Button
+                        fullWidth
+                        variant="contained"
+                        color="secondary"
+                        onClick={acceptTerms}
+                        disabled={submitting || !termsChecked}
+                        sx={{ py: 1.2 }}
+                    >
+                        {submitting ? <CircularProgress size={24} color="inherit" /> : 'Continue'}
+                    </Button>
+                    <Link component={NextLink} href="/delete-account" variant="body2" color="secondary" sx={{ mt: 2 }}>
+                        Don&apos;t agree? How to delete your account
+                    </Link>
+                </Box>
+            </Container>
+        );
+    }
+
+    // Username is set and the terms are accepted — render the app
     return <>{children}</>;
 }

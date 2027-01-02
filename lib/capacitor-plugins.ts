@@ -55,7 +55,20 @@ export async function configureStatusBar() {
 /* ------------------------------------------------------------------ */
 
 /**
+ * Closes the topmost dialog, menu or drawer the way the Escape key does. False if none is open.
+ * MUI draws all of these as a "modal" above the page, which the browser history knows nothing about.
+ */
+function closeTopOverlay(): boolean {
+  const open = document.querySelectorAll('.MuiModal-root:not(.MuiModal-hidden)');
+  const top = open[open.length - 1];
+  if (!top) return false;
+  top.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  return true;
+}
+
+/**
  * Register the Android hardware back-button handler.
+ * - If a dialog or menu is open → close it.
  * - If there is browser history → go back.
  * - Otherwise → minimise (don't close) the app.
  *
@@ -65,6 +78,8 @@ export function registerBackButton(): () => void {
   if (!isNative) return () => {};
 
   const handler = App.addListener('backButton', ({ canGoBack }) => {
+    if (closeTopOverlay()) return;
+
     if (canGoBack) {
       window.history.back();
     } else {

@@ -65,7 +65,7 @@ describe('CreateHabitAndInviteMembersModals invite feedback', () => {
         await user.click(screen.getByRole('button', { name: 'Invite' }));
 
         expect(
-            await screen.findByText('Invitation email sent! They can join once they create an account.'),
+            await screen.findByText('Invitation email sent! They can join from the link in it.'),
         ).toBeTruthy();
     });
 });

@@ -4,7 +4,7 @@
 //       error state, retries, and isError properly.
 import { authenticatedFetch } from '@/lib/authenticated-fetch';
 import { getErrorMessage } from '@/lib/utils/utils';
-import { HabitT, MemberPublicStatsT, PaginatedResponse, PendingInviteT, XPStatsT } from '@/lib/types-and-constants';
+import { BlockedUserT, HabitT, MemberPublicStatsT, PaginatedResponse, PendingInviteT, XPStatsT } from '@/lib/types-and-constants';
 
 
 // ----- Spaces -----
@@ -207,4 +207,18 @@ export async function getMemberPublicStats(userId: number): Promise<MemberPublic
         throw new Error(getErrorMessage(data) || 'Failed to fetch member public stats');
     }
     return data as MemberPublicStatsT;
+}
+
+// ----- Blocked users -----
+
+export async function getBlockedUsers(): Promise<BlockedUserT[]> {
+    const res = await authenticatedFetch(`${process.env.NEXT_PUBLIC_API}/v1/blocks/`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+    });
+    const blocked = await res.json();
+    if (!res.ok) {
+        throw new Error(getErrorMessage(blocked) || 'Failed to fetch blocked users');
+    }
+    return blocked as BlockedUserT[];
 }

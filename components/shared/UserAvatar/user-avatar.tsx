@@ -1,12 +1,12 @@
 'use client';
-import { MemberT, UserT } from "@/lib/types-and-constants";
+import { BlockedUserT, MemberT, UserT } from "@/lib/types-and-constants";
 import Avatar from "@mui/material/Avatar";
 import Typography from "@mui/material/Typography";
 import { getLetter, stringToColor } from "./avatar-utils";
 
 
 interface UserAvatarProps {
-    user: UserT | MemberT;
+    user: UserT | MemberT | BlockedUserT;
     circleDiameter?: number;
     initialsFontSize?: string;
     initialsFontWeight?: number;

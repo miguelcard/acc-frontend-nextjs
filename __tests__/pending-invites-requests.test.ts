@@ -6,7 +6,7 @@ jest.mock('@/lib/authenticated-fetch', () => ({ authenticatedFetch: mockAuthenti
 jest.mock('@/lib/firebase', () => ({ app: {}, auth: {} }));
 jest.mock('@/lib/auth/firebase-auth', () => ({}));
 
-import { createSpaceRole, revokePendingInvite } from '@/lib/fetch-mutations';
+import { acceptInvite, blockUser, createReport, createSpaceRole, revokePendingInvite, unblockUser } from '@/lib/fetch-mutations';
 import { getPendingInvites } from '@/lib/fetch-queries';
 import { getApiErrorMessage } from '@/lib/utils/utils';
 import { GENERIC_ERROR_MESSAGE } from '@/lib/types-and-constants';
@@ -133,5 +133,59 @@ describe('queryKeys.spaceInvites', () => {
     it('lives under the space key, so invalidating the space also refreshes the invites', () => {
         expect(queryKeys.spaceInvites(12)).toEqual(['space', 12, 'invites']);
         expect(queryKeys.spaceInvites(12).slice(0, 2)).toEqual(queryKeys.space(12));
+    });
+});
+
+describe('acceptInvite', () => {
+    it('sends the accepted terms together with the username of a new account', async () => {
+        mockAuthenticatedFetch.mockResolvedValue(jsonResponse(201, {}));
+
+        await acceptInvite('tok', 'newbie', '2026-12-31');
+
+        const [, init] = mockAuthenticatedFetch.mock.calls[0];
+        expect(JSON.parse(init.body)).toEqual({ token: 'tok', username: 'newbie', terms_version: '2026-12-31' });
+    });
+});
+
+describe('createReport', () => {
+    const report = { target_type: 'space' as const, target_id: 4, reason: 'spam' };
+
+    it('posts the report', async () => {
+        mockAuthenticatedFetch.mockResolvedValue(jsonResponse(201, { id: 1 }));
+
+        await expect(createReport(report)).resolves.toEqual({ id: 1 });
+
+        const [url, init] = mockAuthenticatedFetch.mock.calls[0];
+        expect(url).toBe('https://api.test/v1/reports/');
+        expect(init.method).toBe('POST');
+        expect(JSON.parse(init.body)).toEqual(report);
+    });
+
+    it('passes on the rate limit message and hides other server errors', async () => {
+        mockAuthenticatedFetch.mockResolvedValue(jsonResponse(429, { detail: 'Too many reports sent. Please try again later.' }));
+        await expect(createReport(report)).resolves.toEqual({ error: 'Too many reports sent. Please try again later.' });
+
+        mockAuthenticatedFetch.mockResolvedValue(jsonResponse(404, { detail: 'Not found.' }));
+        await expect(createReport(report)).resolves.toEqual({ error: GENERIC_ERROR_MESSAGE });
+    });
+});
+
+describe('blockUser / unblockUser', () => {
+    it('posts the user id to block and deletes it to unblock', async () => {
+        mockAuthenticatedFetch.mockResolvedValue(jsonResponse(201, {}));
+        await expect(blockUser(7)).resolves.toEqual({});
+        mockAuthenticatedFetch.mockResolvedValue({ ok: true, status: 204 });
+        await expect(unblockUser(7)).resolves.toEqual({});
+
+        const [[blockUrl, blockInit], [unblockUrl, unblockInit]] = mockAuthenticatedFetch.mock.calls;
+        expect([blockUrl, blockInit.method, blockInit.body]).toEqual(['https://api.test/v1/blocks/', 'POST', '{"user_id":7}']);
+        expect([unblockUrl, unblockInit.method]).toEqual(['https://api.test/v1/blocks/7/', 'DELETE']);
+    });
+
+    it('returns an error instead of throwing', async () => {
+        mockAuthenticatedFetch.mockRejectedValue(new Error('offline'));
+
+        await expect(blockUser(7)).resolves.toEqual({ error: GENERIC_ERROR_MESSAGE });
+        await expect(unblockUser(7)).resolves.toEqual({ error: GENERIC_ERROR_MESSAGE });
     });
 });

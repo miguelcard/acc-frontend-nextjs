@@ -6,6 +6,7 @@ import styles from './habit-score-card.module.css';
 import { HabitOptionsMenu } from './HabitOptionsMenu/habit-options-menu';
 import { toggleCheckmark } from './checkmark-toggle';
 import DialogModal from '@/components/shared/DialogModal/dialog-modal';
+import { ReportButton } from '@/components/shared/Report/report-button';
 import { ubuntu } from '@/styles/fonts/fonts';
 import checkedImage from '@/public/images/spaces/checkbox-tick.svg';
 import { grey } from '@mui/material/colors';
@@ -125,6 +126,7 @@ export const SmallScreenHabitScoreCard = (props: SmallScreenHabitScoreCardsProps
                                         description={habit.description}
                                         times={viewTimes}
                                         time_frame={viewTimeFrame}
+                                        reportHabitId={isCurrentUser(habit) ? undefined : habit.id}
                                     />}
                                 />
                                 {isCurrentUser(habit) && <HabitOptionsMenu habit={habit} />}
@@ -240,10 +242,12 @@ type HabitInformationProps = {
     description: string;
     times: number;
     time_frame: string;
+    /** Set for somebody else's habit, which can be reported. */
+    reportHabitId?: number;
 }
 
 // Just the habits information shown in the modal when the habit title is clicked
-const HabitsInformationModalBody = ({description, times, time_frame}: HabitInformationProps) => {
+const HabitsInformationModalBody = ({description, times, time_frame, reportHabitId}: HabitInformationProps) => {
 
     return (
         <Box>
@@ -278,6 +282,7 @@ const HabitsInformationModalBody = ({description, times, time_frame}: HabitInfor
                 {" " + times}
                 {" times per " + timeLetterToWord(time_frame)}
             </Typography>
+            {reportHabitId !== undefined && <ReportButton targetType="habit" targetId={reportHabitId} />}
         </Box>
     );
 }

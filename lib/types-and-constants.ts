@@ -112,6 +112,8 @@ export type CreateHabitT = {
 
 export type UserT = {
     id: number;
+    /** Date of the Terms of Service the user accepted; null for accounts that never did. */
+    terms_version?: string | null;
     /** True when the backend has no user for this session yet: the username still has to be chosen. */
     profile_pending?: boolean;
     user_spaces: number[];
@@ -151,7 +153,6 @@ export type MemberT = {
     username: string;
     name: string | null;
     avatar_seed: string | null;
-    email: string;
     about: any;
     is_active: boolean;
     spacerole?: SpaceRoleT;
@@ -208,3 +209,25 @@ export type MemberPublicStatsT = {
     longest_streak_unit: 'W' | 'M';
     completed_periods: number;
 };
+
+export type ReportTargetT = 'user' | 'space' | 'habit';
+
+/** The reasons the backend accepts, with the wording shown to people. */
+export const REPORT_REASONS = [
+    { value: 'harassment', label: 'Harassment or bullying' },
+    { value: 'hate', label: 'Hate speech' },
+    { value: 'sexual', label: 'Sexual content' },
+    { value: 'violence', label: 'Violence, self-harm or illegal' },
+    { value: 'spam', label: 'Spam or unwanted invitation' },
+    { value: 'impersonation', label: 'Impersonation or private information' },
+    { value: 'other', label: 'Something else' },
+] as const;
+
+export type CreateReportT = {
+    target_type: ReportTargetT;
+    target_id: number;
+    reason: string;
+    details?: string;
+};
+
+export type BlockedUserT = Pick<MemberT, 'id' | 'username' | 'name' | 'avatar_seed'>;

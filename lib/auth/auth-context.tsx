@@ -1,5 +1,6 @@
 'use client';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import { User } from 'firebase/auth';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -16,6 +17,7 @@ import {
     reauthenticateWithPassword,
 } from '@/lib/auth/firebase-auth';
 import { unregisterPush } from '@/lib/push-notifications';
+import { LEGAL_PATHS } from '@/lib/legal-details';
 
 // ---- Loading Screen ----
 
@@ -89,6 +91,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
     const [, setAuthVersion] = useState(0);
+    // The legal documents must be readable (and in the exported HTML) without waiting for Firebase
+    const isPublicDocument = LEGAL_PATHS.includes(usePathname());
 
     useEffect(() => {
         // Listen for auth state changes (fires on sign-in, sign-out, token refresh)
@@ -151,7 +155,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     return (
         <AuthContext.Provider value={value}>
-            {loading ? <AuthLoadingScreen /> : children}
+            {loading && !isPublicDocument ? <AuthLoadingScreen /> : children}
         </AuthContext.Provider>
     );
 }

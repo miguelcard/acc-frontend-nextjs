@@ -28,10 +28,22 @@ describe('Capacitor configuration', () => {
         expect(plugins.Keyboard?.resize).toBe('none');
     });
 
-    it('serves the static export over http for local Android development', () => {
+    it('serves the static export with the default https scheme', () => {
         expect(config.appId).toBe('com.avidhabits.app');
         expect(config.webDir).toBe('out');
-        expect(config.server?.androidScheme).toBe('http');
+        expect(config.server?.androidScheme).toBeUndefined();
+        expect(config.server?.url).toBeUndefined();
+    });
+
+    it.each(['CAP_LOCAL_BACKEND', 'CAP_LIVE_RELOAD'])('serves over http for local development when %s is set', (name) => {
+        process.env[name] = 'true';
+        try {
+            jest.isolateModules(() => {
+                expect(require('@/capacitor.config').default.server.androidScheme).toBe('http');
+            });
+        } finally {
+            delete process.env[name];
+        }
     });
 });
 
@@ -51,6 +63,14 @@ describe('safe-area CSS variables', () => {
 });
 
 describe('Capacitor npm scripts', () => {
+    it('allows http in every script that builds against a local backend', () => {
+        const scripts = pkg.scripts as Record<string, string>;
+        for (const [name, command] of Object.entries(scripts)) {
+            if (!command.includes('NEXT_PUBLIC_API=http://')) continue;
+            expect({ name, command }).toEqual({ name, command: expect.stringMatching(/CAP_(LOCAL_BACKEND|LIVE_RELOAD)=true/) });
+        }
+    });
+
     it('targets an explicit platform on every cap sync', () => {
         const scripts = pkg.scripts as Record<string, string>;
         for (const [name, command] of Object.entries(scripts)) {

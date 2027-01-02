@@ -23,6 +23,8 @@ import { UserT } from '@/lib/types-and-constants';
 import { getUsernameError } from '@/lib/username-validation';
 import { ForgotPasswordButton } from '@/components/auth/ForgotPasswordButton/forgot-password-button';
 import { PasswordField } from '@/components/auth/PasswordField/password-field';
+import { TermsConsent } from '@/components/legal/TermsConsent/terms-consent';
+import { LEGAL_DETAILS } from '@/lib/legal-details';
 
 type Mode = 'signup' | 'signin';
 
@@ -55,6 +57,7 @@ function SignUpContent() {
     // This session may already have a user with a chosen username (a guest who used the app before opening the
     // invite link). Then there is nothing to choose, and their own username must not be reported as "taken".
     const [hasProfile, setHasProfile] = useState(false);
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [mode, setMode] = useState<Mode>('signup');
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState('');
@@ -143,7 +146,9 @@ function SignUpContent() {
             // Backend syncs email automatically on next request (authentication.py).
             // Accept the invite — backend checks request.user.email === invite.email, and creates the
             // user with the chosen username when this is a brand-new account.
-            const result = showUsername ? await acceptInvite(token, username) : await acceptInvite(token);
+            const result = showUsername
+                ? await acceptInvite(token, username, LEGAL_DETAILS.termsVersion)
+                : await acceptInvite(token);
             if (result.error) {
                 if (result.usernameError) {
                     // The account is already linked at this point: keep asking for a username
@@ -219,22 +224,27 @@ function SignUpContent() {
         );
     }
 
-    const usernameField = showUsername ? (
-        <TextField
-            label="Username"
-            value={username}
-            onChange={(e) => {
-                setUsername(e.target.value.toLowerCase());
-                setUsernameError('');
-            }}
-            error={Boolean(usernameError)}
-            helperText={usernameError || 'This is how other members will know you.'}
-            required
-            fullWidth
-            autoComplete="off"
-            slotProps={{ htmlInput: { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } }}
-        />
+    // Shown whenever this submit creates the account
+    const newAccountFields = showUsername ? (
+        <>
+            <TextField
+                label="Username"
+                value={username}
+                onChange={(e) => {
+                    setUsername(e.target.value.toLowerCase());
+                    setUsernameError('');
+                }}
+                error={Boolean(usernameError)}
+                helperText={usernameError || 'This is how other members will know you.'}
+                required
+                fullWidth
+                autoComplete="off"
+                slotProps={{ htmlInput: { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } }}
+            />
+            <TermsConsent checked={acceptedTerms} onChange={setAcceptedTerms} />
+        </>
     ) : null;
+    const submitDisabled = submitting || (showUsername && !acceptedTerms);
 
     return (
         <Box
@@ -274,12 +284,12 @@ function SignUpContent() {
                 )}
 
                 {alreadyRegistered ? (<>
-                    {usernameField}
+                    {newAccountFields}
                     <Button
                         type="submit"
                         variant="contained"
                         fullWidth
-                        disabled={submitting}
+                        disabled={submitDisabled}
                         sx={{ py: 1.5, fontWeight: 700 }}
                     >
                         {submitting ? <CircularProgress size={22} color="inherit" /> : 'Join space'}
@@ -306,13 +316,13 @@ function SignUpContent() {
 
                 {mode === 'signin' && <ForgotPasswordButton email={email} />}
 
-                {usernameField}
+                {newAccountFields}
 
                 <Button
                     type="submit"
                     variant="contained"
                     fullWidth
-                    disabled={submitting}
+                    disabled={submitDisabled}
                     sx={{ py: 1.5, fontWeight: 700 }}
                 >
                     {submitting

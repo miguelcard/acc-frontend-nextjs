@@ -5,7 +5,7 @@
 import { createUrl, extractCustomErrorMessageIfExists, getApiErrorMessage, getErrorMessage } from './utils/utils';
 import { authenticatedFetch } from '@/lib/authenticated-fetch';
 import { FormikValues } from 'formik';
-import { CreateHabitT, GENERIC_ERROR_MESSAGE, CheckMarkT, HabitT } from './types-and-constants';
+import { CreateHabitT, CreateReportT, GENERIC_ERROR_MESSAGE, CheckMarkT, HabitT } from './types-and-constants';
 
 const API = process.env.NEXT_PUBLIC_API;
 
@@ -216,13 +216,15 @@ export async function getInviteDetails(
 export async function acceptInvite(
     token: string,
     username?: string,
+    termsVersion?: string,
 ): Promise<{ detail?: string; space_id?: number; error?: string; usernameError?: boolean }> {
     const url = `${API}/v1/invites/accept/`;
     try {
         const res = await authenticatedFetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(username ? { token, username } : { token }),
+            // A username means this creates the account, which needs the terms the person just accepted
+            body: JSON.stringify(username ? { token, username, terms_version: termsVersion } : { token }),
         });
         if (!res.ok) {
             const errorResp = await res.json().catch(() => ({}));
@@ -654,6 +656,48 @@ export async function deleteCheckmark(checkmark: CheckMarkT) {
         return { error: null };
     } catch (error) {
         console.warn('deleteCheckmark server action Error: ', getErrorMessage(error));
+        return { error: GENERIC_ERROR_MESSAGE };
+    }
+}
+
+/** Reports a user, space or habit to the operator of the app. */
+export async function createReport(report: CreateReportT): Promise<{ id?: number; error?: string }> {
+    try {
+        const res = await authenticatedFetch(`${process.env.NEXT_PUBLIC_API}/v1/reports/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(report),
+        });
+        if (!res.ok) {
+            // Being told to slow down is worth passing on, anything else is not something the person can fix
+            const errorResp = await res.json().catch(() => ({}));
+            const rateLimitMessage = res.status === 429 ? (errorResp as any)?.detail : undefined;
+            return { error: rateLimitMessage ?? GENERIC_ERROR_MESSAGE };
+        }
+        return await res.json();
+    } catch {
+        return { error: GENERIC_ERROR_MESSAGE };
+    }
+}
+
+export async function blockUser(userId: number): Promise<{ error?: string }> {
+    try {
+        const res = await authenticatedFetch(`${process.env.NEXT_PUBLIC_API}/v1/blocks/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId }),
+        });
+        return res.ok ? {} : { error: GENERIC_ERROR_MESSAGE };
+    } catch {
+        return { error: GENERIC_ERROR_MESSAGE };
+    }
+}
+
+export async function unblockUser(userId: number): Promise<{ error?: string }> {
+    try {
+        const res = await authenticatedFetch(`${process.env.NEXT_PUBLIC_API}/v1/blocks/${userId}/`, { method: 'DELETE' });
+        return res.ok ? {} : { error: GENERIC_ERROR_MESSAGE };
+    } catch {
         return { error: GENERIC_ERROR_MESSAGE };
     }
 }
